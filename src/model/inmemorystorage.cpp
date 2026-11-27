@@ -75,14 +75,6 @@ Order* InMemoryStorage::findOrder(int orderId){
 
 int InMemoryStorage::nextOrderId() const{
     int highest = 0;
-    for (User *user : users){
-        const Customer *customer = dynamic_cast<Customer*>(user);
-        if (customer == nullptr)
-            continue;
-        const QVector<Order> history = customer->orderHistory();
-        for (const Order &order : history)
-            highest = qMax(highest, order.orderId());
-    }
     for (const auto &order : storedOrders)
         highest = qMax(highest, order->orderId());
     return highest + 1;

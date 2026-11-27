@@ -17,24 +17,23 @@ public:
     bool useLoyaltyPoints(int points);
     int creditCents() const;
     void setCreditCents(int credit);
-    void addOrder(const Order &order);
-    QVector<Order> orderHistory() const;
+    void addOrder(Order *order);
+    QVector<Order*> orderHistory() const;
 
     QString loyaltyNumber() const;
     QString homeAddress() const;
     void setLoyaltyNumber(const QString &number);
     void setHomeAddress(const QString &address);
-    bool updateOrderStatus(int orderId, const QString &status);
     bool useCredit(int amountCents);
     bool usePoints(int points);
     void earnPoints(int points);
     bool payForOrder(Order &order, int points, int creditCents);
-    bool placeOrder(const Order &order);
+    bool placeOrder(Order *order);
 private:
         QString m_email;
         int m_loyaltyPoints;
         int m_creditCents;
-        QVector<Order> m_orderHistory;
+        QVector<Order*> m_orderHistory;   // not owned, orders are owned by the storage
         QString m_loyaltyNumber;
         QString m_homeAddress;
 };

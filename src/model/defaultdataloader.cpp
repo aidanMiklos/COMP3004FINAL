@@ -13,6 +13,7 @@
  */
 
 #include "defaultdataloader.h"
+#include <memory>
 
 #include <QList>
 #include <QHash>
@@ -316,14 +317,14 @@ void DefaultDataLoader::load()
     customer->setHomeAddress(data.homeAddress);
 
     for(const PastOrderData &past :data.history){
-        Order order(past.number);
+        auto order = std::make_unique<Order>(past.number);
         QString dateString = QString::fromUtf8(past.placedAt);
         QDateTime date = QDateTime::fromString(
                     dateString, "yyyy-MM-dd:HH:mm");
-        order.setPlacedAt(date);
-        order.setStatus(past.status);
-        order.setOrderType(past.type);
-        order.setPayment(
+        order->setPlacedAt(date);
+        order->setStatus(past.status);
+        order->setOrderType(past.type);
+        order->setPayment(
                     past.pointsUsed,
                     past.creditUsedCents,
                     past.amountChargedCents,
@@ -332,12 +333,12 @@ void DefaultDataLoader::load()
     for (const OrderLineData &line :past.items){
         for (MenuItem *item : storage.menuItems()){
             if(item->name()==line.menuItem){
-                order.addItem(OrderItem(item, line.quantity));
+                order->addItem(OrderItem(item, line.quantity));
                 break;
             }
         }
     }
-    customer->addOrder(order);
+    customer->addOrder(storage.addOrder(std::move(order)));
 
     }
     storage.addUser(customer);

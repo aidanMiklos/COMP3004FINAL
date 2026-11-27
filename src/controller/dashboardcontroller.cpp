@@ -77,8 +77,8 @@ bool DashboardController::hasCurrentOrder() const
     if (!customer)
         return false;
 
-    for (const Order &order : customer->orderHistory()) {
-        if (!isFinished(order))
+    for (const Order *order : customer->orderHistory()) {
+        if (!isFinished(*order))
             return true;
     }
     return false;
@@ -90,9 +90,9 @@ OrderSummary DashboardController::currentOrder() const
     if (!customer)
         return OrderSummary();
 
-    for (const Order &order : customer->orderHistory()) {
-        if (!isFinished(order))
-            return summarize(order);
+    for (const Order *order : customer->orderHistory()) {
+        if (!isFinished(*order))
+            return summarize(*order);
     }
     return OrderSummary();
 }
@@ -103,14 +103,14 @@ QList<OrderSummary> DashboardController::orderHistory() const
     if (!customer)
         return QList<OrderSummary>();
 
-    const QVector<Order> orders = customer->orderHistory();
+    const QVector<Order*> orders = customer->orderHistory();
 
     QList<OrderSummary> result;
     for (int i = orders.size() - 1; i >= 0; i--) {
         if (result.size() == HISTORY_LIMIT)
             break;
-        if (isFinished(orders[i]))
-            result.append(summarize(orders[i]));
+        if (isFinished(*orders[i]))
+            result.append(summarize(*orders[i]));
     }
     return result;
 }

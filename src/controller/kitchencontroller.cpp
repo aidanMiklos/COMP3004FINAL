@@ -105,7 +105,6 @@ bool KitchenController::completeOrder(int orderId)
 
     Customer *customer = findCustomer(store, order->customerUsername());
     if (customer) {
-        customer->updateOrderStatus(orderId, STATUS_COMPLETED);
         customer->earnPoints(order->pointsEarned());
     }
 

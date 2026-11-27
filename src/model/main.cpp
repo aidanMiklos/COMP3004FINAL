@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
              << order.pointsUsed();
 
     customer.setCreditCents(500);
-    customer.addOrder(order);
+    customer.addOrder(&order);
     qDebug() << customer.creditCents()
              << customer.orderHistory().size();
 

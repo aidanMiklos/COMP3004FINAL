@@ -32,8 +32,8 @@ const QString TYPE_ONLINE = "Online";
 
 static bool hasOpenOrder(const Customer &customer)
 {
-    for (const Order &order : customer.orderHistory()) {
-        if (order.status() != STATUS_PICKED_UP && order.status() != STATUS_CANCELLED)
+    for (const Order *order : customer.orderHistory()) {
+        if (order->status() != STATUS_PICKED_UP && order->status() != STATUS_CANCELLED)
             return true;
     }
     return false;
@@ -157,7 +157,7 @@ bool OrderController::submitOrder(int points, int creditCents)
         return false;
 
     store.orderQueue().addOrder(placed);
-    customer->placeOrder(*placed);
+    customer->placeOrder(placed);
     return true;
 }
 
