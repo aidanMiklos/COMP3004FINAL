@@ -8,10 +8,20 @@
 #   - C++ with Qt Creator 6.0.2 on the course VM, using only libraries
 #     already on the VM. [D1 p.4 Implementation Requirements]
 
-QT += core gui widgets
+QT += core gui widgets sql
 CONFIG += c++17
 TEMPLATE = app
 TARGET = DragonEndPOS
+
+# Database setup: Option A [D2 Submission Requirements, Appendix A]
+# dragonEndPOS.sqlite3 next to this file holds the default data and is never
+# changed by the program. On the first build it is copied into the build
+# directory, and the program uses that copy. Deleting the copy and building
+# again resets the data to the defaults.
+copydb.commands = test -f $$OUT_PWD/dragonEndPOS.sqlite3 \
+    || cp $$PWD/dragonEndPOS.sqlite3 $$OUT_PWD/
+QMAKE_EXTRA_TARGETS += copydb
+PRE_TARGETDEPS += copydb
 
 # One folder per subsystem in Figure 1.
 INCLUDEPATH += \
@@ -24,9 +34,7 @@ SOURCES += \
     src/model/cafedatastore.cpp \
     src/model/cashier.cpp \
     src/model/customer.cpp \
-    src/model/defaultdataloader.cpp \
     src/model/ingredient.cpp \
-    src/model/inmemorystorage.cpp \
     src/model/kitchenstaff.cpp \
     src/model/manager.cpp \
     src/model/menuitem.cpp \
@@ -34,6 +42,7 @@ SOURCES += \
     src/model/orderitem.cpp \
     src/model/orderqueue.cpp \
     src/model/recipeingredient.cpp \
+    src/model/sqlitestorage.cpp \
     src/model/staff.cpp \
     src/model/systemadministrator.cpp \
     src/model/user.cpp \
@@ -55,9 +64,7 @@ HEADERS += \
     src/model/cashier.h \
     src/model/customer.h \
     src/model/datastorage.h \
-    src/model/defaultdataloader.h \
     src/model/ingredient.h \
-    src/model/inmemorystorage.h \
     src/model/kitchenstaff.h \
     src/model/manager.h \
     src/model/menuitem.h \
@@ -65,6 +72,7 @@ HEADERS += \
     src/model/orderitem.h \
     src/model/orderqueue.h \
     src/model/recipeingredient.h \
+    src/model/sqlitestorage.h \
     src/model/staff.h \
     src/model/systemadministrator.h \
     src/model/user.h \
@@ -90,3 +98,8 @@ FORMS += \
     src/view/dashboardview.ui \
     src/view/loginview.ui \
     src/view/mainwindow.ui
+
+# Shown in Qt Creator.
+DISTFILES += \
+    dragonEndPOS.sqlite3 \
+    database/schema.sql

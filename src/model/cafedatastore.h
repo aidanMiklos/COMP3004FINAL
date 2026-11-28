@@ -6,6 +6,7 @@
 #include "order.h"
 
 class DataStorage;
+class Customer;
 class User;
 class MenuItem;
 class OrderQueue;
@@ -13,15 +14,21 @@ class OrderQueue;
 class CafeDataStore
 {
 public:
+    static QString databasePath();
+
     static CafeDataStore &instance();
     CafeDataStore(const CafeDataStore &) = delete;
     CafeDataStore &operator=(const CafeDataStore &) = delete;
 
     User* findUser(const QString &nameOrUsername);
     QList<MenuItem*> menuItems() const;
-    OrderQueue& orderQueue();
+    const OrderQueue& orderQueue() const;
+    bool enqueueOrder(Order *order);
+    bool dequeueOrder(int orderId);
     Order* addOrder(std::unique_ptr<Order> order);
     int nextOrderId() const;
+    bool saveOrder(const Order *order);
+    bool saveCustomer(const Customer *customer);
 
 private:
     CafeDataStore();

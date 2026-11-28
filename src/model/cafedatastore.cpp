@@ -1,7 +1,8 @@
 #include "cafedatastore.h"
 #include "datastorage.h"
-#include "defaultdataloader.h"
-#include "inmemorystorage.h"
+#include <QCoreApplication>
+
+#include "sqlitestorage.h"
 
 CafeDataStore&CafeDataStore::instance()
 {
@@ -10,9 +11,12 @@ CafeDataStore&CafeDataStore::instance()
 }
 
 CafeDataStore::CafeDataStore():
-    storage(new InMemoryStorage){
-    DefaultDataLoader(*storage).load();
+    storage(new SQLiteStorage(databasePath())){
+}
 
+// The copy in the build directory, next to the program (Option A in the .pro).
+QString CafeDataStore::databasePath(){
+    return QCoreApplication::applicationDirPath() + "/dragonEndPOS.sqlite3";
 }
 
 CafeDataStore::~CafeDataStore(){
@@ -27,8 +31,16 @@ QList<MenuItem*> CafeDataStore::menuItems()const{
     return storage->menuItems();
 }
 
-OrderQueue& CafeDataStore::orderQueue(){
+const OrderQueue& CafeDataStore::orderQueue() const{
     return storage->orderQueue();
+}
+
+bool CafeDataStore::enqueueOrder(Order *order){
+    return storage->enqueueOrder(order);
+}
+
+bool CafeDataStore::dequeueOrder(int orderId){
+    return storage->dequeueOrder(orderId);
 }
 
 Order* CafeDataStore::addOrder(std::unique_ptr<Order> order){
@@ -37,4 +49,12 @@ Order* CafeDataStore::addOrder(std::unique_ptr<Order> order){
 
 int CafeDataStore::nextOrderId() const{
     return storage->nextOrderId();
+}
+
+bool CafeDataStore::saveOrder(const Order *order){
+    return storage->saveOrder(order);
+}
+
+bool CafeDataStore::saveCustomer(const Customer *customer){
+    return storage->saveCustomer(customer);
 }

@@ -102,11 +102,13 @@ bool KitchenController::completeOrder(int orderId)
         return false;
 
     order->setStatus(STATUS_COMPLETED);
+    store.saveOrder(order);
 
     Customer *customer = findCustomer(store, order->customerUsername());
     if (customer) {
         customer->earnPoints(order->pointsEarned());
+        store.saveCustomer(customer);
     }
 
-    return store.orderQueue().removeOrder(orderId);
+    return store.dequeueOrder(orderId);
 }

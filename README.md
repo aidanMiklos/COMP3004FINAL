@@ -26,6 +26,14 @@ make
 ./DragonEndPOS
 ```
 
+## Database
+
+Database setup: **Option A**. `dragonEndPOS.sqlite3` next to `DragonEndPOS.pro` holds the default data with all tables created and populated. The first build copies it into the build directory automatically, and the program reads and saves data in that copy. No manual steps are needed.
+
+- Data is kept between runs. Later builds don't overwrite the copy.
+- To reset to the default data, delete `dragonEndPOS.sqlite3` from the build directory and build again.
+- The table definitions are in `database/schema.sql`.
+
 ## Test users
 
 TODO: list all 11 default users.

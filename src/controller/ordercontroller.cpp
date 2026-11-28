@@ -156,8 +156,9 @@ bool OrderController::submitOrder(int points, int creditCents)
     if (!placed)
         return false;
 
-    store.orderQueue().addOrder(placed);
+    store.enqueueOrder(placed);
     customer->placeOrder(placed);
+    store.saveCustomer(customer);
     return true;
 }
 
