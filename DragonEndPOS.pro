@@ -55,9 +55,11 @@ SOURCES += \
     src/view/loginview.cpp \
     src/view/mainwindow.cpp \
     src/view/makeorderview.cpp \
+    src/view/managermenuview.cpp \
     src/view/menuview.cpp \
     src/view/orderdetailsview.cpp \
-    src/view/orderqueueview.cpp
+    src/view/orderqueueview.cpp \
+    src/view/pickupview.cpp
 
 HEADERS += \
     src/model/cafedatastore.h \
@@ -85,19 +87,23 @@ HEADERS += \
     src/view/loginview.h \
     src/view/mainwindow.h \
     src/view/makeorderview.h \
+    src/view/managermenuview.h \
     src/view/menuview.h \
     src/view/orderdetailsview.h \
     src/view/orderqueueview.h \
+    src/view/pickupview.h \
     src/view/viewtype.h
 
 FORMS += \
     src/view/makeorderview.ui \
+    src/view/managermenuview.ui \
     src/view/menuview.ui \
     src/view/orderdetailsview.ui \
     src/view/orderqueueview.ui \
     src/view/dashboardview.ui \
     src/view/loginview.ui \
-    src/view/mainwindow.ui
+    src/view/mainwindow.ui \
+    src/view/pickupview.ui
 
 # Shown in Qt Creator.
 DISTFILES += \

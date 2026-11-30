@@ -1,0 +1,4 @@
+#ifndef SQLITESTORAGE_H
+#define SQLITESTORAGE_H
+
+#endif // SQLITESTORAGE_H

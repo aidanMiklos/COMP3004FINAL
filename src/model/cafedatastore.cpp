@@ -11,7 +11,9 @@ CafeDataStore&CafeDataStore::instance()
 }
 
 CafeDataStore::CafeDataStore():
-    storage(new SQLiteStorage(databasePath())){
+//    storage(new SQLiteStorage(databasePath()))
+      storage(nullptr)
+{
 }
 
 // The copy in the build directory, next to the program (Option A in the .pro).

@@ -40,6 +40,8 @@ class LoginView;
 class MakeOrderView;
 class MenuView;
 class OrderQueueView;
+class ManagerMenuView;
+class PickupView;
 
 class QStackedWidget;
 
@@ -71,6 +73,8 @@ private:
     MakeOrderView *makeOrderView;
     DashboardView *dashboardView;
     OrderQueueView *orderQueueView;
+    ManagerMenuView *managerMenuView;
+    PickupView *pickupView;
 
     Ui::MainWindow *ui;
 

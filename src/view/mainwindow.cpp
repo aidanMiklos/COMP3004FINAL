@@ -21,6 +21,8 @@
 #include <QStackedWidget>
 #include "viewtype.h"
 #include "accountcontroller.h"
+#include "managermenuview.h"
+#include "pickupview.h"
 
 MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
                        OrderController *orders, DashboardController *dashboard,
@@ -32,6 +34,8 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
       makeOrderView(new MakeOrderView(orders, menu, this)),
       dashboardView(new DashboardView(dashboard, this)),
       orderQueueView(new OrderQueueView(kitchen, this)),
+      managerMenuView(new ManagerMenuView(this)),
+      pickupView(new PickupView(this)),
       ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
@@ -45,8 +49,10 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(makeOrderView);
     widgetStack->addWidget(orderQueueView);
     widgetStack->addWidget(menuView);
+    widgetStack->addWidget(managerMenuView);
+    widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(loginView);
+    widgetStack->setCurrentWidget(pickupView);
 
     // Connections
 
@@ -93,6 +99,14 @@ void MainWindow::handleViewSwap(ViewType requestedType)
         case ViewType::OrderQueueView:
             ui->stackedWidget->setCurrentWidget(orderQueueView);
             orderQueueView->visualUpdateUserType(accountController->currentRole());
+            break;
+
+        case ViewType::ManagerMenuView:
+            ui->stackedWidget->setCurrentWidget(managerMenuView);
+            break;
+
+        case ViewType::PickupView:
+            ui->stackedWidget->setCurrentWidget(pickupView);
             break;
 
     }
