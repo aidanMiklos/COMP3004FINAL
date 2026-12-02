@@ -9,12 +9,22 @@ ManagerMenuView::ManagerMenuView(QWidget *parent)
 {
     ui->setupUi(this);
     setWindowTitle("Manager Menu");
+    connect(ui->managerMenuDashboardBtn, &QPushButton::clicked, this, &ManagerMenuView::dashboardBtnClicked);
+    connect(ui->managerMenuSignOutBtn, &QPushButton::clicked, this, &ManagerMenuView::signoutBtnClicked);
 }
 
-void ManagerMenuView::visualUpdateUserType(const QString &userType)
-{
-    Q_UNUSED(userType);
-    // TODO
+void ManagerMenuView::visualUpdateUserType(const QString &userType) {
+
+    if(userType == "System Administrator") {
+
+        ui->dashboardUserLbl_2->setText("System Admin");
+
+    } else {
+
+        ui->dashboardUserLbl_2->setText(userType);
+
+    }
+
 }
 
 void ManagerMenuView::showEvent(QShowEvent *event)
@@ -28,6 +38,19 @@ void ManagerMenuView::resetVisuals()
 {
     // TODO
 }
+
+void ManagerMenuView::dashboardBtnClicked(){
+
+    emit requestViewChange(ViewType::DashboardView);
+
+}
+
+void ManagerMenuView::signoutBtnClicked(){
+
+    emit requestViewChange(ViewType::LoginView);
+
+}
+
 
 void ManagerMenuView::displayMenu() {
 

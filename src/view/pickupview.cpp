@@ -1,5 +1,6 @@
 #include "pickupview.h"
 #include "ui_pickupview.h"
+#include "viewtype.h"
 
 #include <QLineEdit>
 
@@ -8,6 +9,8 @@ PickupView::PickupView(QWidget *parent) :
     ui(new Ui::PickupView)
 {
     ui->setupUi(this);
+    connect(ui->pickupDashboardBtn, &QPushButton::clicked, this, &PickupView::dashboardBtnClicked);
+    connect(ui->pickupSignOutBtn, &QPushButton::clicked, this, &PickupView::signoutBtnClicked);
 }
 
 PickupView::~PickupView()
@@ -15,10 +18,36 @@ PickupView::~PickupView()
     delete ui;
 }
 
+void PickupView::visualUpdateUserType(const QString &userType) {
+
+    if(userType == "System Administrator") {
+
+        ui->pickupUserLbl->setText("System Admin");
+
+    } else {
+
+        ui->pickupUserLbl->setText(userType);
+
+    }
+
+}
+
 void PickupView::showEvent(QShowEvent *event) {
 
     // Whenever the menu becomes visible, we need to refresh it to reflect the menu and its items, if they have been updated.
     displayCompetedOrders();
+
+}
+
+void PickupView::dashboardBtnClicked(){
+
+    emit requestViewChange(ViewType::DashboardView);
+
+}
+
+void PickupView::signoutBtnClicked(){
+
+    emit requestViewChange(ViewType::LoginView);
 
 }
 

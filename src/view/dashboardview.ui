@@ -202,6 +202,13 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="dashboardManagerMenuBtn">
+          <property name="text">
+           <string>Alter Menu Prices</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <spacer name="verticalSpacer">
           <property name="orientation">
            <enum>Qt::Vertical</enum>
@@ -446,6 +453,13 @@
               <widget class="QLabel" name="dashboardUsedCreditLbl">
                <property name="text">
                 <string>Account Credit Used:</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="3">
+              <widget class="QPushButton" name="dashboardCancelOrderBtn">
+               <property name="text">
+                <string>Cancel Order</string>
                </property>
               </widget>
              </item>

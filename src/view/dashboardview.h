@@ -41,7 +41,7 @@ class DashboardView : public QWidget
 public:
     explicit DashboardView(DashboardController *controller, QWidget *parent = nullptr);
 
-    void visualUpdateUserType(const QString &userType);
+    void visualUpdateUserType(const QString &userType, const QString &name);
 
 // Used to notify others of events. Primarily for talking to the MainWindow
 signals:
@@ -66,6 +66,8 @@ private slots:
     void orderQueueBtnClicked();
     void signoutBtnClicked();
     void updateInfoBtnClicked();
+    void cancelOrderBtnClicked();
+    void managerMenuBtnClicked();
 };
 
 

@@ -14,7 +14,6 @@ class ManagerMenuView : public QWidget
 
 public:
     explicit ManagerMenuView(QWidget *parent = nullptr);
-
     void visualUpdateUserType(const QString &userType);
 
 signals:
@@ -32,6 +31,8 @@ private:
     void displayMenu();
 
 private slots:
+    void dashboardBtnClicked();
+    void signoutBtnClicked();
 
 };
 

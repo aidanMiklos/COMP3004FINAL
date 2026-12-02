@@ -52,7 +52,7 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(managerMenuView);
     widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(pickupView);
+    widgetStack->setCurrentWidget(dashboardView);
 
     // Connections
 
@@ -61,6 +61,8 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     connect(dashboardView, &DashboardView::requestViewChange, this, &MainWindow::handleViewSwap);
     connect(orderQueueView, &OrderQueueView::requestViewChange, this, &MainWindow::handleViewSwap);
     connect(makeOrderView, &MakeOrderView::requestViewChange, this, &MainWindow::handleViewSwap);
+    connect(managerMenuView, &ManagerMenuView::requestViewChange, this, &MainWindow::handleViewSwap);
+    connect(pickupView, &PickupView::requestViewChange, this, &MainWindow::handleViewSwap);
 
 }
 
@@ -69,12 +71,13 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
 void MainWindow::handleViewSwap(ViewType requestedType)
 {
     // We setCurrentWidget depending on the requested ViewType
+
     switch(requestedType)
     {
 
         case ViewType::DashboardView:
             ui->stackedWidget->setCurrentWidget(dashboardView);
-            dashboardView->visualUpdateUserType(accountController->currentRole());
+            dashboardView->visualUpdateUserType(accountController->currentRole(), accountController->currentName());
             break;
 
         case ViewType::LoginView:

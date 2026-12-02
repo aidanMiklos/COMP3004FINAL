@@ -180,7 +180,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="makeOrderDashboardBtn">
+       <widget class="QPushButton" name="managerMenuDashboardBtn">
         <property name="text">
          <string>Dashboard</string>
         </property>
@@ -200,7 +200,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="makeOrderSignOutBtn">
+       <widget class="QPushButton" name="managerMenuSignOutBtn">
         <property name="text">
          <string>Sign Out</string>
         </property>

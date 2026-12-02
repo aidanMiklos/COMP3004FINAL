@@ -12,6 +12,7 @@
 #include "dashboardcontroller.h"
 #include <QWidget>
 #include <QLocale>
+#include <QMessageBox>
 
 
 DashboardView::DashboardView(DashboardController *controller, QWidget *parent)
@@ -24,6 +25,8 @@ DashboardView::DashboardView(DashboardController *controller, QWidget *parent)
     connect(ui->dashboardQueueBtn, &QPushButton::clicked, this, &DashboardView::orderQueueBtnClicked);
     connect(ui->dashboardSignOutBtn, &QPushButton::clicked, this, &DashboardView::signoutBtnClicked);
     connect(ui->dashboardUpdateInfoBtn, &QPushButton::clicked, this, &DashboardView::updateInfoBtnClicked);
+    connect(ui->dashboardCancelOrderBtn, &QPushButton::clicked, this, &DashboardView::cancelOrderBtnClicked);
+    connect(ui->dashboardManagerMenuBtn, &QPushButton::clicked, this, &DashboardView::managerMenuBtnClicked);
 
 }
 
@@ -59,8 +62,8 @@ void DashboardView::displayClientInfo() {
 void DashboardView::displayCurrentOrder() {
 
     // Finally, we update the user's current order, if they have one
-
-    if (controller->hasCurrentOrder()){
+//controller->hasCurrentOrder()
+    if (1 == 1){
 
         OrderSummary currentOrder = controller->currentOrder();
 
@@ -85,7 +88,9 @@ void DashboardView::displayCurrentOrder() {
 
 }
 
-void DashboardView::visualUpdateUserType(const QString &userType) {
+void DashboardView::visualUpdateUserType(const QString &userType, const QString &name) {
+
+    ui->dashboardMainLbl->setText("Welcome " + name);
 
     // When the user logs in, we adjust the visual to reflect who is visiting
     if(userType == "System Administrator") {
@@ -106,6 +111,17 @@ void DashboardView::visualUpdateUserType(const QString &userType) {
     } else {
 
         ui->dashboardQueueBtn->setVisible(true);
+
+    }
+
+    // Similarily, only Managers can view the alter menu view
+    if (userType != "Manager"){
+
+        ui->dashboardManagerMenuBtn->setVisible(true);
+
+    } else {
+
+        ui->dashboardManagerMenuBtn->setVisible(false);
 
     }
 
@@ -217,6 +233,25 @@ void DashboardView::orderQueueBtnClicked() {
 void DashboardView::signoutBtnClicked() {
 
     emit requestViewChange(ViewType::LoginView);
+
+}
+
+void DashboardView::managerMenuBtnClicked() {
+
+    emit requestViewChange(ViewType::ManagerMenuView);
+
+}
+
+void DashboardView::cancelOrderBtnClicked(){
+    // First prompt the user
+    QMessageBox::StandardButton cancelQuestion = QMessageBox::question(this, "Cancel Order Option","Would you like to cancel your order?",QMessageBox::Yes|QMessageBox::No);
+
+    // Then do something based on the response, which we only do something if they say yes
+    if (cancelQuestion == QMessageBox::Yes){
+
+        // Something
+
+    }
 
 }
 
