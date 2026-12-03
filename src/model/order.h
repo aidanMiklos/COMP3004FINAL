@@ -21,6 +21,7 @@ public:
     int amountChargedCents() const;
     QString status()const;
     bool setStatus(const QString &status);
+    bool restoreStatus(const QString &status);
     QString orderType()const;
     void setOrderType(const QString &type);
     int pointsEarned() const;

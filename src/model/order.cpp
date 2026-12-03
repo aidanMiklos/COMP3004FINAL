@@ -72,6 +72,16 @@ bool Order::setStatus(const QString &status){
     return true;
 }
 
+bool Order::restoreStatus(const QString &status){
+    if(status != "Pending" && status != "In Progress" &&
+       status != "Completed" && status != "Picked Up" &&
+       status != "Cancelled"){
+        return false;
+    }
+    m_status = status;
+    return true;
+}
+
 QString Order::orderType() const{
     return m_orderType;
 }

@@ -48,12 +48,11 @@ void Customer::addOrder(Order* order){
         return;
     }
     for(Order *existing:m_orderHistory){
-        if(existing->orderId() == order->orderId()){{
+        if(existing->orderId() == order->orderId()){
                 return;
             }
     }
         m_orderHistory.append(order);
-}
 }
 
 QVector<Order*> Customer::orderHistory()const{
@@ -141,13 +140,12 @@ bool Customer::placeOrder(Order* order){
             return false;
         }
     }
-    if(order->status()!= "Pending"){
+    if(order->status()== "Pending"){
         if(!order->setStatus("In Progress")){
           return false;
         }
-
     }
-    if(!order->setStatus("In Progress")){
+    if(order->status()!= "In Progress"){
         return false;
     }
     m_currentOrder = order;
@@ -163,7 +161,7 @@ Order* Customer::currentOrder() const{
     }
 
 bool Customer::hasCurrentOrder() const{
-    return m_currentOrder != nullptr;
+    return currentOrder() != nullptr;
 }
 
 bool Customer::setCurrentOrder(Order *order){
