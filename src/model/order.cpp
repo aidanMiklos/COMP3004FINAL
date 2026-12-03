@@ -112,35 +112,22 @@ QDateTime Order::cancelledAt() const{
     return m_cancelledAt;
 }
 
-void Order::setPickedUpAt(const QDateTime &dateTime){
-    m_pickedUpAt = dateTime;
+void Order::setPickedUpAt(const QDateTime &dateTime)
+{   m_pickedUpAt = dateTime;
 }
 
-void Order::setCancelledAt(const QDateTime &dateTime){
-    m_cancelledAt = dateTime;
-}
-
-QString Order::customerUsername() const{
-    return m_customerUsername;
-}
-
-void Order::setCustomerUsername(const QString &username){
-    m_customerUsername = username;
-}
-
-int Order::maxRedeemablePoints() const{
-    return (subtotalCents() / 2) / 100;
-}
-
-int Order::maxCreditCents(int points) const{
-    return qMax(0, totalCents() - points * 100);
+void Order::setCancelledAt(const QDateTime &dateTime)
+{   m_cancelledAt = dateTime;
 }
 
 bool Order::calculatePayment(int points, int creditCents){
-    if (points < 0 || points > maxRedeemablePoints() || creditCents < 0)
+    int maxPoints = (subtotalCents() / 2) / 100;
+    int pointsValue = points * 100;
+
+    if (points < 0 || points > maxPoints || creditCents < 0)
         return false;
 
-    int remaining = maxCreditCents(points);
+    int remaining = totalCents() - pointsValue;
     if (creditCents > remaining)
         return false;
     m_pointsUsed = points;
@@ -173,4 +160,64 @@ bool Order::canPickup() const{
 
 int Order::cancellationCreditCents() const{
     return m_creditUsedCents + m_amountChargedCents;
+}
+
+QMap<Ingredient*, int> Order::requiredIngredients() const{
+    QMap<Ingredient*, int> required;
+
+    for(const OrderItem &item : m_items){
+        MenuItem *menuItem = item.menuItem();
+        if(menuItem == nullptr){
+            continue;
+        }
+        for(const RecipeIngredient &recipe : menuItem->ingredients()){
+            required[recipe.ingredient()] +=
+                    recipe.quantity() * item.quantity();
+
+        }
+    }
+    return required;
+}
+
+bool Order::hasEnoughStock() const{
+    QMap<Ingredient*, int> required = requiredIngredients();
+    for(auto it = required.constBegin();
+        it != required.constEnd(); ++it){
+        if(it.key() == nullptr || it.value()<= 0 || it.key()->stockQuantity()< it.value()){
+            return false;
+        }
+    }
+    return !required.isEmpty();
+
+    }
+
+bool Order::deductInventory(){
+    if(m_inventoryDeducted){
+        return false;
+    }
+    if(!hasEnoughStock()){
+        return false;
+    }
+    QMap<Ingredient*, int> required = requiredIngredients();
+
+    for(auto it = required.constBegin();
+        it != required.constEnd();++it){
+        it.key()->useStock(it.value());
+
+    }
+    m_inventoryDeducted = true;
+    return true;
+}
+
+void Order::restoreInventory(){
+    if(!m_inventoryDeducted){
+        return;
+    }
+    QMap<Ingredient*, int> required = requiredIngredients();
+
+    for(auto it = required.constBegin();
+        it != required.constEnd();++it){
+        it.key()->addStock(it.value());
+    }
+    m_inventoryDeducted = false;
 }

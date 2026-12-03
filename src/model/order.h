@@ -4,6 +4,7 @@
 #include <QString>
 #include "orderitem.h"
 #include <QDateTime>
+#include <QMap>
 
 class Order
 {
@@ -30,16 +31,19 @@ public:
     QDateTime cancelledAt() const;
     void setPickedUpAt(const QDateTime &dateTime);
     void setCancelledAt(const QDateTime &dateTime);
-    QString customerUsername()const;
-    void setCustomerUsername(const QString &username);
+
     bool calculatePayment(int points, int creditCents);
-    int maxRedeemablePoints() const;
-    int maxCreditCents(int points) const;
     bool isCurrent()const;
     bool isTerminal()const;
     bool canCancel()const;
     bool canPickup()const;
     int cancellationCreditCents()const;
+
+    QMap<Ingredient*, int> requiredIngredients()const;
+    bool hasEnoughStock() const;
+    bool deductInventory();
+    void restoreInventory();
+
 private:
     int m_orderId;
     QVector<OrderItem> m_items;
@@ -50,9 +54,9 @@ private:
     int m_amountChargedCents;
     int m_pointsEarned;
     QDateTime m_placedAt;
-    QString m_customerUsername;
     QDateTime m_pickedUpAt;
     QDateTime m_cancelledAt;
+    bool m_inventoryDeducted = false;
 };
 
 #endif // ORDER_H
