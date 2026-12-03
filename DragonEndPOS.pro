@@ -51,6 +51,8 @@ SOURCES += \
     src/controller/kitchencontroller.cpp \
     src/controller/menucontroller.cpp \
     src/controller/ordercontroller.cpp \
+    src/controller/cashiercontroller.cpp \
+    src/controller/managercontroller.cpp \
     src/view/dashboardview.cpp \
     src/view/loginview.cpp \
     src/view/mainwindow.cpp \
@@ -83,6 +85,8 @@ HEADERS += \
     src/controller/kitchencontroller.h \
     src/controller/menucontroller.h \
     src/controller/ordercontroller.h \
+    src/controller/cashiercontroller.h \
+    src/controller/managercontroller.h \
     src/view/dashboardview.h \
     src/view/loginview.h \
     src/view/mainwindow.h \
