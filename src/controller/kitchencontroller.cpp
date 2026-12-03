@@ -22,6 +22,7 @@
 #include "recipeingredient.h"
 
 const QString DATE_FORMAT = "yyyy-MM-dd:HH:mm";
+const QString STATUS_IN_PROGRESS = "In Progress";
 const QString STATUS_COMPLETED = "Completed";
 
 static Customer *findCustomer(CafeDataStore &store, const QString &username)
@@ -98,17 +99,22 @@ KitchenOrderDetails KitchenController::orderDetails(int orderId) const
 bool KitchenController::completeOrder(int orderId)
 {
     Order *order = findQueuedOrder(store, orderId);
-    if (!order)
+    if (!order || order->status() != STATUS_IN_PROGRESS)
+        return false;
+
+    if (!store.dequeueOrder(orderId))
         return false;
 
     order->setStatus(STATUS_COMPLETED);
-    store.saveOrder(order);
+    const bool addedToPickup = store.addToPickupList(order);
+    const bool orderSaved = store.saveOrder(order);
 
+    bool customerSaved = true;
     Customer *customer = findCustomer(store, order->customerUsername());
     if (customer) {
         customer->earnPoints(order->pointsEarned());
-        store.saveCustomer(customer);
+        customerSaved = store.saveCustomer(customer);
     }
 
-    return store.dequeueOrder(orderId);
+    return addedToPickup && orderSaved && customerSaved;
 }
