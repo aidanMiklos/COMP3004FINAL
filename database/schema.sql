@@ -62,7 +62,9 @@ CREATE TABLE orders (
     points_used          INTEGER NOT NULL DEFAULT 0,
     credit_used_cents    INTEGER NOT NULL DEFAULT 0,
     amount_charged_cents INTEGER NOT NULL DEFAULT 0,
-    points_earned        INTEGER NOT NULL DEFAULT 0
+    points_earned        INTEGER NOT NULL DEFAULT 0,
+    picked_up_at         TEXT,
+    cancelled_at         TEXT
 );
 
 -- unit_price_cents is the price when the order was placed, so later price
@@ -78,6 +80,12 @@ CREATE TABLE order_items (
 
 -- The kitchen queue, oldest first.
 CREATE TABLE order_queue (
+    position INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL UNIQUE REFERENCES orders(order_id)
+);
+
+-- Completed orders waiting for the cashier, oldest first.
+CREATE TABLE pickup_list (
     position INTEGER PRIMARY KEY,
     order_id INTEGER NOT NULL UNIQUE REFERENCES orders(order_id)
 );

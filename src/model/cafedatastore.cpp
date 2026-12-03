@@ -11,8 +11,7 @@ CafeDataStore&CafeDataStore::instance()
 }
 
 CafeDataStore::CafeDataStore():
-//    storage(new SQLiteStorage(databasePath()))
-      storage(nullptr)
+    storage(new SQLiteStorage(databasePath()))
 {
 }
 

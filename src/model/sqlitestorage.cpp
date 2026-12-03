@@ -18,6 +18,7 @@
 #include "menuitem.h"
 #include "orderitem.h"
 #include "orderqueue.h"
+#include "pickuplist.h"
 #include "recipeingredient.h"
 #include "systemadministrator.h"
 #include "user.h"
@@ -25,7 +26,8 @@
 const QString DB_DATE_FORMAT = "yyyy-MM-dd:HH:mm";
 
 SQLiteStorage::SQLiteStorage(const QString &databasePath)
-    : connectionName("dragonEndPOS"), opened(false), kitchenQueue(new OrderQueue)
+    : connectionName("dragonEndPOS"), opened(false), kitchenQueue(new OrderQueue),
+      readyForPickup(new PickupList)
 {
     // Opening a missing file would create an empty database, so check first.
     if (!QFile::exists(databasePath)) {
@@ -44,13 +46,14 @@ SQLiteStorage::SQLiteStorage(const QString &databasePath)
     pragma.exec("PRAGMA foreign_keys = ON");
 
     opened = loadIngredients() && loadMenuItems() && loadUsers()
-             && loadOrders() && loadOrderQueue();
+             && loadOrders() && loadOrderQueue() && loadPickupList();
     if (!opened)
         qCritical() << "Could not load data from" << databasePath;
 }
 
 SQLiteStorage::~SQLiteStorage(){
     delete kitchenQueue;
+    delete readyForPickup;
     qDeleteAll(users);
     qDeleteAll(menu);
     qDeleteAll(ingredients);
@@ -172,7 +175,8 @@ bool SQLiteStorage::loadUsers(){
 bool SQLiteStorage::loadOrders(){
     QSqlQuery query(QSqlDatabase::database(connectionName));
     query.prepare("SELECT order_id, customer_username, order_type, status, placed_at, "
-                  "points_used, credit_used_cents, amount_charged_cents, points_earned "
+                  "points_used, credit_used_cents, amount_charged_cents, points_earned, "
+                  "picked_up_at, cancelled_at "
                   "FROM orders ORDER BY placed_at, order_id");
     if (!run(query))
         return false;
@@ -190,6 +194,11 @@ bool SQLiteStorage::loadOrders(){
                           query.value(6).toInt(),
                           query.value(7).toInt(),
                           query.value(8).toInt());
+        // Empty unless the order was picked up or cancelled.
+        if (!query.value(9).toString().isEmpty())
+            order->setPickedUpAt(QDateTime::fromString(query.value(9).toString(), DB_DATE_FORMAT));
+        if (!query.value(10).toString().isEmpty())
+            order->setCancelledAt(QDateTime::fromString(query.value(10).toString(), DB_DATE_FORMAT));
         byId.insert(order->orderId(), order.get());
         storedOrders.push_back(std::move(order));
     }
@@ -236,6 +245,27 @@ bool SQLiteStorage::loadOrderQueue(){
     return true;
 }
 
+bool SQLiteStorage::loadPickupList(){
+    QSqlQuery query(QSqlDatabase::database(connectionName));
+    query.prepare("SELECT order_id FROM pickup_list ORDER BY position");
+    if (!run(query))
+        return false;
+
+    while (query.next()) {
+        Order *order = findOrder(query.value(0).toInt());
+        if (order != nullptr)
+            readyForPickup->addOrder(order);
+    }
+    return true;
+}
+
+// A date column's value: a date that isn't set is saved as NULL.
+static QVariant dateValue(const QDateTime &dateTime){
+    if (!dateTime.isValid())
+        return QVariant();
+    return dateTime.toString(DB_DATE_FORMAT);
+}
+
 // ---------------------------------------------------------------- lookups
 
 User* SQLiteStorage::findUser(const QString &nameOrUsername){
@@ -254,6 +284,10 @@ QList<MenuItem*> SQLiteStorage::menuItems() const{
 
 const OrderQueue& SQLiteStorage::orderQueue() const{
     return *kitchenQueue;
+}
+
+const PickupList& SQLiteStorage::pickupList() const{
+    return *readyForPickup;
 }
 
 Ingredient* SQLiteStorage::findIngredient(const QString &name) const{
@@ -300,8 +334,9 @@ Order* SQLiteStorage::addOrder(std::unique_ptr<Order> order){
 
     QSqlQuery insert(db);
     insert.prepare("INSERT INTO orders (order_id, customer_username, order_type, status, placed_at, "
-                   "points_used, credit_used_cents, amount_charged_cents, points_earned) "
-                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                   "points_used, credit_used_cents, amount_charged_cents, points_earned, "
+                   "picked_up_at, cancelled_at) "
+                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     insert.addBindValue(order->orderId());
     insert.addBindValue(order->customerUsername());
     insert.addBindValue(order->orderType());
@@ -311,6 +346,8 @@ Order* SQLiteStorage::addOrder(std::unique_ptr<Order> order){
     insert.addBindValue(order->creditUsedCents());
     insert.addBindValue(order->amountChargedCents());
     insert.addBindValue(order->pointsEarned());
+    insert.addBindValue(dateValue(order->pickedUpAt()));
+    insert.addBindValue(dateValue(order->cancelledAt()));
     bool ok = run(insert);
 
     int lineNumber = 1;
@@ -345,7 +382,8 @@ bool SQLiteStorage::saveOrder(const Order *order){
 
     QSqlQuery update(QSqlDatabase::database(connectionName));
     update.prepare("UPDATE orders SET order_type = ?, status = ?, placed_at = ?, "
-                   "points_used = ?, credit_used_cents = ?, amount_charged_cents = ?, points_earned = ? "
+                   "points_used = ?, credit_used_cents = ?, amount_charged_cents = ?, points_earned = ?, "
+                   "picked_up_at = ?, cancelled_at = ? "
                    "WHERE order_id = ?");
     update.addBindValue(order->orderType());
     update.addBindValue(order->status());
@@ -354,6 +392,8 @@ bool SQLiteStorage::saveOrder(const Order *order){
     update.addBindValue(order->creditUsedCents());
     update.addBindValue(order->amountChargedCents());
     update.addBindValue(order->pointsEarned());
+    update.addBindValue(dateValue(order->pickedUpAt()));
+    update.addBindValue(dateValue(order->cancelledAt()));
     update.addBindValue(order->orderId());
     return run(update);
 }
@@ -416,4 +456,49 @@ bool SQLiteStorage::dequeueOrder(int orderId){
         return false;
 
     return kitchenQueue->removeOrder(orderId);
+}
+
+bool SQLiteStorage::addToPickupList(Order *order){
+    if (!opened || order == nullptr)
+        return false;
+    for (const Order *ready : readyForPickup->orders()) {
+        if (ready->orderId() == order->orderId())
+            return false;
+    }
+
+    QSqlQuery insert(QSqlDatabase::database(connectionName));
+    insert.prepare("INSERT INTO pickup_list (order_id) VALUES (?)");
+    insert.addBindValue(order->orderId());
+    if (!run(insert))
+        return false;
+
+    readyForPickup->addOrder(order);
+    return true;
+}
+
+bool SQLiteStorage::removeFromPickupList(int orderId){
+    if (!opened)
+        return false;
+
+    QSqlQuery remove(QSqlDatabase::database(connectionName));
+    remove.prepare("DELETE FROM pickup_list WHERE order_id = ?");
+    remove.addBindValue(orderId);
+    if (!run(remove))
+        return false;
+
+    return readyForPickup->removeOrder(orderId);
+}
+
+// The manager can change only the price of a menu item. [D2 Feature 12]
+bool SQLiteStorage::saveMenuItem(const MenuItem *item){
+    if (!opened || item == nullptr)
+        return false;
+
+    QSqlQuery update(QSqlDatabase::database(connectionName));
+    update.prepare("UPDATE menu_items SET price_cents = ? WHERE name = ?");
+    update.addBindValue(item->priceCents());
+    update.addBindValue(item->name());
+    if (!run(update))
+        return false;
+    return update.numRowsAffected() == 1;
 }
