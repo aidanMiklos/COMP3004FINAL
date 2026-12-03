@@ -10,13 +10,14 @@
 #include "ui_dashboardview.h"
 #include "viewtype.h"
 #include "dashboardcontroller.h"
+#include "ordercontroller.h"
 #include <QWidget>
 #include <QLocale>
 #include <QMessageBox>
 
 
-DashboardView::DashboardView(DashboardController *controller, QWidget *parent)
-    : QWidget(parent), controller(controller), ui(new Ui::DashboardView)
+DashboardView::DashboardView(DashboardController *dashController, OrderController *orderController, QWidget *parent)
+    : QWidget(parent), dashController(dashController), orderController(orderController), ui(new Ui::DashboardView)
 {
     // TODO: account panel, current-order panel, history table.
     ui->setupUi(this);
@@ -47,7 +48,7 @@ void DashboardView::showEvent(QShowEvent *event) {
 void DashboardView::displayClientInfo() {
 
     // We request info from the controller
-    CustomerDetails custDetails = controller->details();
+    CustomerDetails custDetails = dashController->details();
 
     // Then we update the text of the label's to reflect the user currently signed in
     ui->dashboardNameLbl->setText("Name: " + custDetails.name);
@@ -65,7 +66,7 @@ void DashboardView::displayCurrentOrder() {
 //controller->hasCurrentOrder()
     if (1 == 1){
 
-        OrderSummary currentOrder = controller->currentOrder();
+        OrderSummary currentOrder = dashController->currentOrder();
 
         ui->dashboardCurrentOrderLbl->setText("Current Order:");
         ui->dashboardCurrOrderInfoFrame->setVisible(true);
@@ -158,7 +159,7 @@ void DashboardView::displayOrderHistory() {
     }
 
     // Now we generate entries for the current user's order history
-    QList<OrderSummary> orderHistory = controller->orderHistory();
+    QList<OrderSummary> orderHistory = dashController->orderHistory();
 
     for (OrderSummary currentHistOrder : orderHistory){
 
@@ -205,7 +206,7 @@ void DashboardView::displayOrderHistory() {
 
 void DashboardView::updateInfoBtnClicked() {
 
-    if (controller->updateContact(ui->dashboardEmailInput->text(), ui->dashboardAddressInput->text())) {
+    if (dashController->updateContact(ui->dashboardEmailInput->text(), ui->dashboardAddressInput->text())) {
 
         // If the provided information was acceptable for updating, we refresh the clients information
         displayClientInfo();
@@ -249,7 +250,15 @@ void DashboardView::cancelOrderBtnClicked(){
     // Then do something based on the response, which we only do something if they say yes
     if (cancelQuestion == QMessageBox::Yes){
 
-        // Something
+        // If the order controller is able to cancel the order, we refresh the dashboard for the user
+        if(orderController->cancelCurrentOrder()){
+            // We first set the user's information
+            displayClientInfo();
+            // We then create the user's order history
+            displayOrderHistory();
+            // As well as their current order
+            displayCurrentOrder();
+        }
 
     }
 
