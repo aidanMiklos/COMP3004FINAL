@@ -1,49 +1,90 @@
+/*
+ * SQLiteStorage -- Model subsystem
+ *
+ * The DataStorage implementation used in D2. It replaces InMemoryStorage
+ * behind the same interface, so CafeDataStore and the controllers don't
+ * change.
+ *
+ * Every table is read once when the program starts and each row becomes an
+ * object of the class it represents (a customers row becomes a Customer,
+ * and so on). After that, every change goes through this class and is
+ * written to the database straight away, so nothing is lost when the
+ * program closes.
+ *
+ * Spec notes:
+ *   - Default data is loaded from the SQLite database, not created in code.
+ *     [D2 Persistent Data Storage Requirements]
+ *   - Every record retrieved creates an object of the class it represents.
+ *     [D2 Object-Relational Mapping]
+ *   - Dates are stored as text, YYYY-MM-DD:HH:MM. [D2 Database Requirements]
+ *   - All data, including the kitchen queue, is restored on restart.
+ *     [D2 Database Requirements]
+ */
+
 #ifndef SQLITESTORAGE_H
 #define SQLITESTORAGE_H
 
-#include <QSqlDatabase>
+#include <QList>
+#include <QString>
+#include <memory>
+#include <vector>
+
 #include "datastorage.h"
-#include "pickuplist.h"
-#include "orderqueue.h"
+#include "order.h"
 
-class SqLiteStorage : public DataStorage
+class Customer;
+class Ingredient;
+class MenuItem;
+class OrderQueue;
+class QSqlQuery;
+class User;
+
+class SQLiteStorage : public DataStorage
 {
-
 public:
-    SqLiteStorage(const QString &dbPath);
-    ~SqLiteStorage() = default;
+    explicit SQLiteStorage(const QString &databasePath);
+    ~SQLiteStorage() override;
+
+    SQLiteStorage(const SQLiteStorage &) = delete;
+    SQLiteStorage &operator=(const SQLiteStorage &) = delete;
+
+    bool isOpen() const;
 
     User* findUser(const QString &nameOrUsername) override;
+    QList<MenuItem*> menuItems() const override;
 
-    QList<MenuItem*> menuItems()const override;
-
-    // The queue can be read here, but only changed through enqueue/dequeue
-    // so the storage always knows about the change.
     const OrderQueue& orderQueue() const override;
     bool enqueueOrder(Order *order) override;
     bool dequeueOrder(int orderId) override;
 
-    const PickupList& pickupList() const override;
-    bool addToPickupList(Order *order) override;
-    bool removeFromPickupList(int orderId) override;
-
     Order* addOrder(std::unique_ptr<Order> order) override;
-    int nextOrderId() const override;
-
-    // Call after changing an object so the change is saved.
     bool saveOrder(const Order *order) override;
     bool saveCustomer(const Customer *customer) override;
-    bool saveMenuItem(const MenuItem *item) override;
+    int nextOrderId() const override;
 
 private:
-    QSqlDatabase database;
-    QList<User*> users;                         // loaded from the users table
-    QList<MenuItem*> menu;                      // loaded from menu items
-    QList<Order*> orders; // loaded from orders (+ their items)
-    OrderQueue orderQueueObj;                      // rebuilt from orders by status
-    PickupList pickupListObj;                      // rebuilt from orders by status
-    int valNextOrderId = 1;
+    // Each load reads one table and creates the objects for its rows.
+    // Order matters: menu items need ingredients, orders need menu items
+    // and customers, the queue needs orders.
+    bool loadIngredients();
+    bool loadMenuItems();
+    bool loadUsers();
+    bool loadOrders();
+    bool loadOrderQueue();
 
+    Ingredient* findIngredient(const QString &name) const;
+    MenuItem* findMenuItem(const QString &name) const;
+    Order* findOrder(int orderId) const;
+    bool run(QSqlQuery &query) const;
+
+    QString connectionName;
+    bool opened;
+
+    QList<User*> users;
+    QList<MenuItem*> menu;
+    QList<Ingredient*> ingredients;
+    OrderQueue *kitchenQueue;
+    std::vector<std::unique_ptr<Order>> storedOrders;
 };
 
 #endif // SQLITESTORAGE_H
