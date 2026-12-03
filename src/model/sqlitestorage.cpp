@@ -212,8 +212,9 @@ bool SQLiteStorage::loadOrders(){
     // Orders were loaded oldest first, so each history keeps that order.
     for (const auto &order : storedOrders) {
         Customer *customer = dynamic_cast<Customer*>(findUser(order->customerUsername()));
-        if (customer != nullptr)
-            customer->addOrder(order.get());
+        if (customer == nullptr)
+            continue;
+        customer->addOrder(order.get());
         if(order->isCurrent()){
             customer->setCurrentOrder(order.get());
         }
