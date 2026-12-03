@@ -11,6 +11,7 @@ public:
     Customer(const QString &name, const QString &username, const QString &email, int loyaltyPoints);
     QString roleName() const override;
     QString email() const;
+    void setEmail(const QString &email);
     int loyaltyPoints() const;
     void addLoyaltyPoints(int points);
     bool useLoyaltyPoints(int points);

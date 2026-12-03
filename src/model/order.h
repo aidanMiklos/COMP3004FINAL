@@ -33,6 +33,10 @@ public:
     void setCancelledAt(const QDateTime &dateTime);
 
     bool calculatePayment(int points, int creditCents);
+    QString customerUsername()const;
+    void setCustomerUsername(const QString &username);
+    int maxRedeemablePoints() const;
+    int maxCreditCents(int points) const;
     bool isCurrent()const;
     bool isTerminal()const;
     bool canCancel()const;
@@ -57,6 +61,7 @@ private:
     QDateTime m_pickedUpAt;
     QDateTime m_cancelledAt;
     bool m_inventoryDeducted = false;
+    QString m_customerUsername;
 };
 
 #endif // ORDER_H

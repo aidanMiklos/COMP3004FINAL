@@ -1,6 +1,7 @@
 #include "menuitem.h"
 
-MenuItem::MenuItem(const QString &name, int priceCents):m_name(name),
+MenuItem::MenuItem(const QString &name, const QString &category, int priceCents):
+    m_name(name), m_category(category),
     m_priceCents(priceCents >= 0? priceCents :0), m_avaliable(true)
 {
 }
@@ -10,6 +11,9 @@ QString MenuItem::name() const
     return m_name;
 }
 
+QString MenuItem::category() const{
+    return m_category;
+}
 int MenuItem::priceCents() const
 {
     return m_priceCents;
