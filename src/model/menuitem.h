@@ -11,6 +11,7 @@ public:
     QString name()const;
     QString category()const;
     int priceCents()const;
+    bool setPriceCents(int priceCents);
     bool avaliable()const;
 
 

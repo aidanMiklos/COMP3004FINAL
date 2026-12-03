@@ -39,8 +39,35 @@ QString Order::status() const{
     return m_status;
 }
 
-void Order::setStatus(const QString &status){
+bool Order::setStatus(const QString &status){
+    if(m_status == status){
+        return true;
+    }
+    bool valid = false;
+
+    if(m_status == "Pending"){
+        valid = (status == "In Progress");
+    }
+    else if(m_status == "In Progress"){
+        valid = (status == "Completed"|| status == "Cancelled");
+    }
+    else if (m_status == "Completed"){
+        valid = (status =="Picked Up" || status == "Cancelled");
+    }
+    if(!valid){
+        return false;
+    }
+    if(status == "Cancelled" && !canCancel()){
+        return false;
+    }
     m_status = status;
+    if(status == "Picked Up"){
+        m_pickedUpAt = QDateTime::currentDateTime();
+    }
+    else if(status == "Cancelled"){
+        m_cancelledAt = QDateTime::currentDateTime();
+    }
+    return true;
 }
 
 QString Order::orderType() const{
@@ -77,6 +104,22 @@ void Order::setPlacedAt(const QDateTime &dateTime){
     m_placedAt = dateTime;
 }
 
+QDateTime Order::pickedUpAt() const{
+    return m_pickedUpAt;
+}
+
+QDateTime Order::cancelledAt() const{
+    return m_cancelledAt;
+}
+
+void Order::setPickedUpAt(const QDateTime &dateTime){
+    m_pickedUpAt = dateTime;
+}
+
+void Order::setCancelledAt(const QDateTime &dateTime){
+    m_cancelledAt = dateTime;
+}
+
 QString Order::customerUsername() const{
     return m_customerUsername;
 }
@@ -103,6 +146,31 @@ bool Order::calculatePayment(int points, int creditCents){
     m_pointsUsed = points;
     m_creditUsedCents = creditCents;
     m_amountChargedCents = remaining - creditCents;
-    m_pointsEarned = 0;
+    if(points > 0){
+        m_pointsEarned = 0;
+    }
+    else{
+        m_pointsEarned = m_amountChargedCents / 300;
+    }
     return true;
+}
+
+bool Order::isCurrent() const{
+    return m_status == "In Progress"||m_status == "Completed";
+}
+
+bool Order::isTerminal() const{
+    return m_status == "Picked Up"||m_status == "Cancelled";
+}
+
+bool Order::canCancel() const{
+    return m_orderType == "Online" && isCurrent();
+}
+
+bool Order::canPickup() const{
+    return m_status == "Completed";
+}
+
+int Order::cancellationCreditCents() const{
+    return m_creditUsedCents + m_amountChargedCents;
 }

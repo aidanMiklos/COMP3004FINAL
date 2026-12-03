@@ -45,6 +45,18 @@ bool CafeDataStore::dequeueOrder(int orderId){
     return storage->dequeueOrder(orderId);
 }
 
+const PickupList& CafeDataStore::pickupList() const{
+    return storage->pickupList();
+}
+
+bool CafeDataStore::addToPickupList(Order *order){
+    return storage->addToPickupList(order);
+}
+
+bool CafeDataStore::removeFromPickupList(int orderId){
+    return storage->removeFromPickupList(orderId);
+}
+
 Order* CafeDataStore::addOrder(std::unique_ptr<Order> order){
     return storage->addOrder(std::move(order));
 }
@@ -59,4 +71,8 @@ bool CafeDataStore::saveOrder(const Order *order){
 
 bool CafeDataStore::saveCustomer(const Customer *customer){
     return storage->saveCustomer(customer);
+}
+
+bool CafeDataStore::saveMenuItem(const MenuItem *item){
+    return storage->saveMenuItem(item);
 }

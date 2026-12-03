@@ -10,6 +10,7 @@ class Customer;
 class User;
 class MenuItem;
 class OrderQueue;
+class PickupList;
 
 class CafeDataStore
 {
@@ -25,10 +26,14 @@ public:
     const OrderQueue& orderQueue() const;
     bool enqueueOrder(Order *order);
     bool dequeueOrder(int orderId);
+    const PickupList& pickupList() const;
+    bool addToPickupList(Order *order);
+    bool removeFromPickupList(int orderId);
     Order* addOrder(std::unique_ptr<Order> order);
     int nextOrderId() const;
     bool saveOrder(const Order *order);
     bool saveCustomer(const Customer *customer);
+    bool saveMenuItem(const MenuItem *item);
 
 private:
     CafeDataStore();

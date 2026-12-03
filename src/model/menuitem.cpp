@@ -20,6 +20,14 @@ int MenuItem::priceCents() const
     return m_priceCents;
 }
 
+bool MenuItem::setPriceCents(int priceCents){
+    if(priceCents <= 0){
+        return false;
+    }
+    m_priceCents = priceCents;
+    return true;
+}
+
 bool MenuItem::avaliable()const
 {
     return m_avaliable;
