@@ -1,11 +1,12 @@
 #include "managermenuview.h"
 #include "ui_managermenuview.h"
+#include "managercontroller.h"
 
 #include <QLineEdit>
+#include <QInputDialog>
 
-ManagerMenuView::ManagerMenuView(QWidget *parent)
-    : QWidget(parent)
-    , ui(new Ui::ManagerMenuView)
+ManagerMenuView::ManagerMenuView(ManagerController *controller, QWidget *parent)
+    : QWidget(parent), controller(controller), ui(new Ui::ManagerMenuView)
 {
     ui->setupUi(this);
     setWindowTitle("Manager Menu");
@@ -34,9 +35,37 @@ void ManagerMenuView::showEvent(QShowEvent *event)
     displayMenu();
 }
 
-void ManagerMenuView::resetVisuals()
-{
-    // TODO
+void ManagerMenuView::updatePriceBtnClicked(const QString &menuItemName){
+
+    // Quickly erase the warning box if there was a message there previously
+    ui->managerMenuWarningLbl->setText("");
+
+    // First we need to get the desired new price from the manager.
+    bool ok;
+    double newPrice = QInputDialog::getDouble(this, "Update Menu Item Price", "New Price:", 0.0, 0.0, std::numeric_limits<double>::max(), 2, &ok);
+
+    // The bool var 'ok' records whether or not the user clicks ok, or closes the popup
+    if (ok){
+
+        // We inform the controller of the price adjustment
+        PriceChangeResult result = controller->changePrice(menuItemName, QString::number(newPrice));
+
+        // If the price adjustment wasn't accepted
+        if (result.isSaved == false){
+
+            // We inform the user
+            ui->managerMenuWarningLbl->setText(result.message);
+
+        // Otherwise
+        } else {
+
+            // We redraw the menu to reflect the new price
+            displayMenu();
+
+        }
+
+    }
+
 }
 
 void ManagerMenuView::dashboardBtnClicked(){
@@ -74,7 +103,7 @@ void ManagerMenuView::displayMenu() {
     for (int i = 0; i < 4; i++){
 
         // We add a label that will separate this category from the rest
-        QLabel *categoryLabel = new QLabel("Category: budda");
+        QLabel *categoryLabel = new QLabel("Category: " /*+ currentCategory*/);
         ui->managerMenuScrollCont->addWidget(categoryLabel);
 
         // As well as a nice little visual divider
@@ -85,7 +114,7 @@ void ManagerMenuView::displayMenu() {
         ui->managerMenuScrollCont->addWidget(divider);
 
         // Then we loop over each item in that category
-//        for (MenuEntry currentEntry : controller->itemsIn(currentCategory)){
+//        for (ManagerMenuEntry currentEntry : controller->itemsIn(currentCategory)){
         for (int j = 0; j < 10; j++){
 
             // First we make a container for this entry
@@ -104,21 +133,16 @@ void ManagerMenuView::displayMenu() {
             // We also add a button to add the given menu item to the client's order
             QPushButton *addBtn = new QPushButton("Update Price", this);
             // Link the button so that it can actually call a function
-//            QString localEntryName = currentEntry.name;
-//            connect(addBtn, &QPushButton::clicked, this, [this, localEntryName] ()
-//                {
-//                    MenuView::addItemBtnClicked(localEntryName);
-//                }
-//            );
+            QString localEntryName = /*currentEntry.name*/ "test";
+            connect(addBtn, &QPushButton::clicked, this, [this, localEntryName] ()
+                {
+                    ManagerMenuView::updatePriceBtnClicked(localEntryName);
+                }
+            );
 
             addBtn->setMinimumWidth(200);
             addBtn->setMaximumWidth(200);
             gridLayout->addWidget(addBtn, 0, 3,Qt::AlignRight);
-
-            QLineEdit *textInput = new QLineEdit(this);
-            textInput->setMinimumWidth(200);
-            textInput->setMaximumWidth(200);
-            gridLayout->addWidget(textInput,1,3, Qt::AlignRight);
 
             // Then we add this entry to the menu
             ui->managerMenuScrollCont->addWidget(entryContainer);

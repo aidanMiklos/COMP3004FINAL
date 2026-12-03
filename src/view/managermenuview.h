@@ -8,12 +8,14 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class ManagerMenuView; }
 QT_END_NAMESPACE
 
+class ManagerController;
+
 class ManagerMenuView : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit ManagerMenuView(QWidget *parent = nullptr);
+    explicit ManagerMenuView(ManagerController *controller, QWidget *parent = nullptr);
     void visualUpdateUserType(const QString &userType);
 
 signals:
@@ -24,15 +26,14 @@ protected:
     void showEvent(QShowEvent *event) override;
 
 private:
-    void resetVisuals();
-
+    ManagerController *controller;
     Ui::ManagerMenuView *ui;
-
     void displayMenu();
 
 private slots:
     void dashboardBtnClicked();
     void signoutBtnClicked();
+    void updatePriceBtnClicked(const QString &menuItemName);
 
 };
 

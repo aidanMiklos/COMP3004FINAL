@@ -26,7 +26,8 @@
 
 MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
                        OrderController *orders, DashboardController *dashboard,
-                       KitchenController *kitchen, QWidget *parent)
+                       KitchenController *kitchen, CashierController *cashier,
+                       ManagerController *manager, QWidget *parent)
     : QMainWindow(parent),
       accountController(accounts),
       loginView(new LoginView(accounts, this)),
@@ -34,8 +35,8 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
       makeOrderView(new MakeOrderView(orders, menu, this)),
       dashboardView(new DashboardView(dashboard, this)),
       orderQueueView(new OrderQueueView(kitchen, this)),
-      managerMenuView(new ManagerMenuView(this)),
-      pickupView(new PickupView(this)),
+      managerMenuView(new ManagerMenuView(manager,this)),
+      pickupView(new PickupView(cashier,this)),
       ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
@@ -52,7 +53,7 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(managerMenuView);
     widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(dashboardView);
+    widgetStack->setCurrentWidget(pickupView);
 
     // Connections
 

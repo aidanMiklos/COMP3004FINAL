@@ -1,12 +1,12 @@
 #include "pickupview.h"
 #include "ui_pickupview.h"
 #include "viewtype.h"
+#include "cashiercontroller.h"
 
 #include <QLineEdit>
 
-PickupView::PickupView(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::PickupView)
+PickupView::PickupView(CashierController *controller, QWidget *parent) :
+    QWidget(parent), controller(controller), ui(new Ui::PickupView)
 {
     ui->setupUi(this);
     connect(ui->pickupDashboardBtn, &QPushButton::clicked, this, &PickupView::dashboardBtnClicked);
@@ -48,6 +48,18 @@ void PickupView::dashboardBtnClicked(){
 void PickupView::signoutBtnClicked(){
 
     emit requestViewChange(ViewType::LoginView);
+
+}
+
+void PickupView::pickupBtnClicked(int orderId){
+
+    // We tell the controller what to mark for pickup, and it if returns true, that means it was marked properly
+    if (controller->markPickedUp(orderId)){
+
+        // Knowing it has been marked properly, we need to re-render the completed orders to reflect the new list
+        displayCompetedOrders();
+
+    }
 
 }
 
@@ -99,21 +111,16 @@ void PickupView::displayCompetedOrders() {
             // We also add a button to add the given menu item to the client's order
             QPushButton *addBtn = new QPushButton("Mark as Picked Up", this);
             // Link the button so that it can actually call a function
-//            QString localEntryName = currentEntry.name;
-//            connect(addBtn, &QPushButton::clicked, this, [this, localEntryName] ()
-//                {
-//                    MenuView::addItemBtnClicked(localEntryName);
-//                }
-//            );
+            int localId = /*currentEntry.name*/ 1;
+            connect(addBtn, &QPushButton::clicked, this, [this, localId] ()
+                {
+                    PickupView::pickupBtnClicked(localId);
+                }
+            );
 
             addBtn->setMinimumWidth(200);
             addBtn->setMaximumWidth(200);
             gridLayout->addWidget(addBtn, 0, 3,Qt::AlignRight);
-
-//            QLineEdit *textInput = new QLineEdit(this);
-//            textInput->setMinimumWidth(200);
-//            textInput->setMaximumWidth(200);
-//            gridLayout->addWidget(textInput,1,3, Qt::AlignRight);
 
             // Then we add this entry to the menu
             ui->pickupScrollCont->addWidget(entryContainer);
@@ -124,7 +131,6 @@ void PickupView::displayCompetedOrders() {
             divider->setStyleSheet("background-color: #DEDDDA;");
             divider->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             ui->pickupScrollCont->addWidget(divider);
-
 
         }
 
