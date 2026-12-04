@@ -20,6 +20,7 @@
 #include "orderqueue.h"
 #include "pickuplist.h"
 #include "recipeingredient.h"
+#include "staff.h"
 #include "systemadministrator.h"
 #include "user.h"
 
@@ -274,6 +275,13 @@ User* SQLiteStorage::findUser(const QString &nameOrUsername){
             || user->name() == nameOrUsername){
             return user;
         }
+        // The ID number also works: loyalty number or staff ID.
+        Customer *customer = dynamic_cast<Customer*>(user);
+        if (customer != nullptr && customer->loyaltyNumber() == nameOrUsername)
+            return user;
+        Staff *staff = dynamic_cast<Staff*>(user);
+        if (staff != nullptr && staff->staffId() == nameOrUsername)
+            return user;
     }
     return nullptr;
 }
