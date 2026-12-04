@@ -53,7 +53,7 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(managerMenuView);
     widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(pickupView);
+    widgetStack->setCurrentWidget(loginView);
 
     // Connections
 
@@ -107,10 +107,12 @@ void MainWindow::handleViewSwap(ViewType requestedType)
 
         case ViewType::ManagerMenuView:
             ui->stackedWidget->setCurrentWidget(managerMenuView);
+            managerMenuView->visualUpdateUserType(accountController->currentRole());
             break;
 
         case ViewType::PickupView:
             ui->stackedWidget->setCurrentWidget(pickupView);
+            pickupView->visualUpdateUserType(accountController->currentRole());
             break;
 
     }
