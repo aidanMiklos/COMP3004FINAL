@@ -63,8 +63,8 @@ void DashboardView::displayClientInfo() {
 void DashboardView::displayCurrentOrder() {
 
     // Finally, we update the user's current order, if they have one
-//controller->hasCurrentOrder()
-    if (1 == 1){
+
+    if (dashController->hasCurrentOrder()){
 
         OrderSummary currentOrder = dashController->currentOrder();
 

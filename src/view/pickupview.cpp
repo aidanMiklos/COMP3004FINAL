@@ -80,18 +80,9 @@ void PickupView::displayCompetedOrders() {
 
     }
 
-    // Now we must construct each category on the menu, including its items
-//    for (QString currentCategory : controller->categories()){
-    for (int i = 0; i < 4; i++){
-
-        // We add a label that will separate this category from the rest
-//        QLabel *categoryLabel = new QLabel("Category: budda");
-//        ui->pickupScrollCont->addWidget(categoryLabel);
-
-
-        // Then we loop over each item in that category
-//        for (MenuEntry currentEntry : controller->itemsIn(currentCategory)){
-        for (int j = 0; j < 10; j++){
+    // Loop over each item marked for completion
+    for (PickupEntry currentEntry : controller->readyOrders()){
+//        for (int j = 0; j < 10; j++){
 
 
 
@@ -131,8 +122,6 @@ void PickupView::displayCompetedOrders() {
             divider->setStyleSheet("background-color: #DEDDDA;");
             divider->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             ui->pickupScrollCont->addWidget(divider);
-
-        }
 
     }
 

@@ -53,7 +53,7 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(managerMenuView);
     widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(pickupView);
+    widgetStack->setCurrentWidget(loginView);
 
     // Connections
 
