@@ -28,6 +28,7 @@ DashboardView::DashboardView(DashboardController *dashController, OrderControlle
     connect(ui->dashboardUpdateInfoBtn, &QPushButton::clicked, this, &DashboardView::updateInfoBtnClicked);
     connect(ui->dashboardCancelOrderBtn, &QPushButton::clicked, this, &DashboardView::cancelOrderBtnClicked);
     connect(ui->dashboardManagerMenuBtn, &QPushButton::clicked, this, &DashboardView::managerMenuBtnClicked);
+    connect(ui->dashboardPickupMenuBtn, &QPushButton::clicked, this, &DashboardView::completedOrderBtnClicked);
 
 }
 
@@ -104,6 +105,17 @@ void DashboardView::visualUpdateUserType(const QString &userType, const QString 
 
     }
 
+    // Only cashiers see the completed orders view
+    if (userType != "Cashier"){
+
+        ui->dashboardPickupMenuBtn->setVisible(false);
+
+    } else {
+
+        ui->dashboardPickupMenuBtn->setVisible(true);
+
+    }
+
     // Only kitchen staff can see the order queue
     if (userType != "Kitchen Staff"){
 
@@ -118,11 +130,11 @@ void DashboardView::visualUpdateUserType(const QString &userType, const QString 
     // Similarily, only Managers can view the alter menu view
     if (userType != "Manager"){
 
-        ui->dashboardManagerMenuBtn->setVisible(true);
+        ui->dashboardManagerMenuBtn->setVisible(false);
 
     } else {
 
-        ui->dashboardManagerMenuBtn->setVisible(false);
+        ui->dashboardManagerMenuBtn->setVisible(true);
 
     }
 
@@ -240,6 +252,12 @@ void DashboardView::signoutBtnClicked() {
 void DashboardView::managerMenuBtnClicked() {
 
     emit requestViewChange(ViewType::ManagerMenuView);
+
+}
+
+void DashboardView::completedOrderBtnClicked() {
+
+    emit requestViewChange(ViewType::PickupView);
 
 }
 

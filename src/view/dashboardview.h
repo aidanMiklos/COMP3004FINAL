@@ -70,6 +70,7 @@ private slots:
     void updateInfoBtnClicked();
     void cancelOrderBtnClicked();
     void managerMenuBtnClicked();
+    void completedOrderBtnClicked();
 };
 
 
