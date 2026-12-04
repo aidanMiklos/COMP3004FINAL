@@ -118,11 +118,7 @@ bool Customer::payForOrder(Order &order, int points, int creditCents){
         return false;
     if(!order.calculatePayment(points, creditCents))
         return false;
-    if(!order.deductInventory()){
-        return false;
-    }
     if(!usePoints(points) || !useCredit(creditCents)){
-        order.restoreInventory();
         return false;
     }
     return true;
