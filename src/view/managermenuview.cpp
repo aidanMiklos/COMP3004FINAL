@@ -125,10 +125,10 @@ void ManagerMenuView::displayMenu() {
             gridLayout->setContentsMargins(0,9,9,9);
 
             // Now we add labels about the given order's information
-            gridLayout->addWidget(new QLabel("Item Name: burga"), 0, 0);
-            gridLayout->addWidget(new QLabel("Price: 100"), 0, 1);
+            gridLayout->addWidget(new QLabel("Item Name: " + currentEntry.name), 0, 0);
+            gridLayout->addWidget(new QLabel("Price: " + QLocale().toCurrencyString(currentEntry.priceCents/100.0)), 0, 1);
             gridLayout->addWidget(new QLabel("Available"), 0, 2);
-            gridLayout->addWidget((new QLabel("Ingredients: cheese x 1, chedda x 2")), 1, 0, 1, 2);
+            gridLayout->addWidget((new QLabel("Ingredients: " + currentEntry.ingredients.join(", "))), 1, 0, 1, 2);
 
             // We also add a button to add the given menu item to the client's order
             QPushButton *addBtn = new QPushButton("Update Price", this);

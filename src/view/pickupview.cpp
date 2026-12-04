@@ -94,15 +94,15 @@ void PickupView::displayCompetedOrders() {
             gridLayout->setContentsMargins(0,9,9,9);
 
             // Now we add labels about the given order's information
-            gridLayout->addWidget(new QLabel("Order Number: 10000"), 0, 0);
-            gridLayout->addWidget(new QLabel("Customer Name: burger"), 0, 1);
-            gridLayout->addWidget(new QLabel("Items Purchased: 100000^2"), 1, 0);
-            gridLayout->addWidget((new QLabel("Order Date and Time: today!")), 1, 1);
+            gridLayout->addWidget(new QLabel("Order Number: " + currentEntry.orderId), 0, 0);
+            gridLayout->addWidget(new QLabel("Customer Name: " + currentEntry.customerName), 0, 1);
+            gridLayout->addWidget(new QLabel("Items Purchased: " + QString::number(currentEntry.items.size())), 1, 0);
+            gridLayout->addWidget((new QLabel("Order Date and Time: " + currentEntry.placedAt)), 1, 1);
 
             // We also add a button to add the given menu item to the client's order
             QPushButton *addBtn = new QPushButton("Mark as Picked Up", this);
             // Link the button so that it can actually call a function
-            int localId = /*currentEntry.name*/ 1;
+            int localId = currentEntry.orderId;
             connect(addBtn, &QPushButton::clicked, this, [this, localId] ()
                 {
                     PickupView::pickupBtnClicked(localId);
