@@ -60,6 +60,7 @@ void MakeOrderView::showEvent(QShowEvent *event) {
     // Additionally, we make an order for the customer to use. If they already have an order, we warn them they can't make two at the same time
     if(!controller->startOrder()) {
 
+        ui->makeOrderWarningLbl->setText(OrderController::ONE_ORDER_MESSAGE);
         ui->makeOrderWarningLbl->setVisible(true);
 
     } else {
@@ -80,6 +81,12 @@ void MakeOrderView::custItemRequested(const QString &menuItemName) {
 
         // And ask the checkout to update itself to reflect the item added
         updateCheckout();
+
+    } else {
+
+        // They already have an order in progress, so tell them why nothing was added
+        ui->makeOrderWarningLbl->setText(OrderController::ONE_ORDER_MESSAGE);
+        ui->makeOrderWarningLbl->setVisible(true);
 
     }
 

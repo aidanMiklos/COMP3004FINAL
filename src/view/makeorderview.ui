@@ -272,7 +272,7 @@
           </size>
          </property>
          <property name="text">
-          <string>You can't place an order with one already in progress.</string>
+          <string>Only one order can be placed at a time</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignCenter</set>
