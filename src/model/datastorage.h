@@ -8,6 +8,7 @@ class User;
 class Customer;
 class MenuItem;
 class OrderQueue;
+class PickupList;
 
 // Every data request from CafeDataStore goes through this interface, so the
 // storage behind it can change (in memory in D1, SQLite in D2) without the
@@ -29,12 +30,17 @@ public:
     virtual bool enqueueOrder(Order *order) = 0;
     virtual bool dequeueOrder(int orderId) = 0;
 
+    virtual const PickupList& pickupList() const = 0;
+    virtual bool addToPickupList(Order *order) = 0;
+    virtual bool removeFromPickupList(int orderId) = 0;
+
     virtual Order* addOrder(std::unique_ptr<Order> order) = 0;
     virtual int nextOrderId() const = 0;
 
     // Call after changing an object so the change is saved.
     virtual bool saveOrder(const Order *order) = 0;
     virtual bool saveCustomer(const Customer *customer) = 0;
+    virtual bool saveMenuItem(const MenuItem *item) = 0;
 
 };
 

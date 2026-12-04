@@ -39,8 +39,47 @@ QString Order::status() const{
     return m_status;
 }
 
-void Order::setStatus(const QString &status){
+bool Order::setStatus(const QString &status){
+    if(m_status == status){
+        return true;
+    }
+    bool valid = false;
+
+    if(m_status == "Pending"){
+        valid = (status == "In Progress");
+    }
+    else if(m_status == "In Progress"){
+        valid = (status == "Completed"|| status == "Cancelled");
+    }
+    else if (m_status == "Completed"){
+        valid = (status =="Picked Up" || status == "Cancelled");
+    }
+    if(!valid){
+        return false;
+    }
+    if(status == "Cancelled" && !canCancel()){
+        return false;
+    }
+    if(status == "Cancelled" && m_status == "In Progress"){
+            restoreInventory();}
     m_status = status;
+    if(status == "Picked Up"){
+        m_pickedUpAt = QDateTime::currentDateTime();
+    }
+    else if(status == "Cancelled"){
+        m_cancelledAt = QDateTime::currentDateTime();
+    }
+    return true;
+}
+
+bool Order::restoreStatus(const QString &status){
+    if(status != "Pending" && status != "In Progress" &&
+       status != "Completed" && status != "Picked Up" &&
+       status != "Cancelled"){
+        return false;
+    }
+    m_status = status;
+    return true;
 }
 
 QString Order::orderType() const{
@@ -77,7 +116,23 @@ void Order::setPlacedAt(const QDateTime &dateTime){
     m_placedAt = dateTime;
 }
 
-QString Order::customerUsername() const{
+QDateTime Order::pickedUpAt() const{
+    return m_pickedUpAt;
+}
+
+QDateTime Order::cancelledAt() const{
+    return m_cancelledAt;
+}
+
+void Order::setPickedUpAt(const QDateTime &dateTime)
+{   m_pickedUpAt = dateTime;
+}
+
+void Order::setCancelledAt(const QDateTime &dateTime)
+{   m_cancelledAt = dateTime;
+}
+
+QString Order:: customerUsername() const{
     return m_customerUsername;
 }
 
@@ -86,14 +141,15 @@ void Order::setCustomerUsername(const QString &username){
 }
 
 int Order::maxRedeemablePoints() const{
-    return (subtotalCents() / 2) / 100;
+    return (subtotalCents()/2) / 100;
+
 }
 
 int Order::maxCreditCents(int points) const{
-    return qMax(0, totalCents() - points * 100);
+    return qMax(0, totalCents() - points  * 100);
 }
-
 bool Order::calculatePayment(int points, int creditCents){
+
     if (points < 0 || points > maxRedeemablePoints() || creditCents < 0)
         return false;
 
@@ -103,6 +159,96 @@ bool Order::calculatePayment(int points, int creditCents){
     m_pointsUsed = points;
     m_creditUsedCents = creditCents;
     m_amountChargedCents = remaining - creditCents;
-    m_pointsEarned = 0;
+    if(points > 0){
+        m_pointsEarned = 0;
+    }
+    else{
+        m_pointsEarned = m_amountChargedCents / 300;
+    }
     return true;
+}
+
+bool Order::isCurrent() const{
+    return m_status == "In Progress"||m_status == "Completed";
+}
+
+bool Order::isTerminal() const{
+    return m_status == "Picked Up"||m_status == "Cancelled";
+}
+
+bool Order::canCancel() const{
+    return m_orderType == "Online" && isCurrent();
+}
+
+bool Order::canPickup() const{
+    return m_status == "Completed";
+}
+
+int Order::cancellationCreditCents() const{
+    return m_creditUsedCents + m_amountChargedCents;
+}
+
+QMap<Ingredient*, int> Order::requiredIngredients() const{
+    QMap<Ingredient*, int> required;
+
+    for(const OrderItem &item : m_items){
+        MenuItem *menuItem = item.menuItem();
+        if(menuItem == nullptr){
+            continue;
+        }
+        for(const RecipeIngredient &recipe : menuItem->ingredients()){
+            required[recipe.ingredient()] +=
+                    recipe.quantity() * item.quantity();
+
+        }
+    }
+    return required;
+}
+
+bool Order::hasEnoughStock() const{
+    if(m_items.isEmpty()){
+        return false;
+    }
+
+    QMap<Ingredient*, int> required = requiredIngredients();
+    for(auto it = required.constBegin();
+        it != required.constEnd(); ++it){
+        if(it.key() == nullptr || it.value()<= 0 || it.key()->stockQuantity()< it.value()){
+            return false;
+        }
+
+    }
+    return true;
+
+    }
+
+bool Order::deductInventory(){
+    if(m_inventoryDeducted){
+        return false;
+    }
+    if(!hasEnoughStock()){
+        return false;
+    }
+    QMap<Ingredient*, int> required = requiredIngredients();
+
+    for(auto it = required.constBegin();
+        it != required.constEnd();++it){
+        it.key()->useStock(it.value());
+
+    }
+    m_inventoryDeducted = true;
+    return true;
+}
+
+void Order::restoreInventory(){
+    if(!m_inventoryDeducted){
+        return;
+    }
+    QMap<Ingredient*, int> required = requiredIngredients();
+
+    for(auto it = required.constBegin();
+        it != required.constEnd();++it){
+        it.key()->addStock(it.value());
+    }
+    m_inventoryDeducted = false;
 }

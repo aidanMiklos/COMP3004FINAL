@@ -9,8 +9,9 @@ class MenuItem
 public:
     MenuItem(const QString &name, const QString &category, int priceCents);
     QString name()const;
-    QString category()const;
+    QString category() const;
     int priceCents()const;
+    bool setPriceCents(int priceCents);
     bool avaliable()const;
 
 

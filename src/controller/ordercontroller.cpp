@@ -26,17 +26,39 @@
 #include "orderqueue.h"
 
 const QString STATUS_IN_PROGRESS = "In Progress";
-const QString STATUS_PICKED_UP = "Picked Up";
+const QString STATUS_COMPLETED = "Completed";
 const QString STATUS_CANCELLED = "Cancelled";
 const QString TYPE_ONLINE = "Online";
 
+static Order *findOpenOrder(const Customer &customer)
+{
+    for (Order *order : customer.orderHistory()) {
+        if (order->isCurrent())
+            return order;
+    }
+    return nullptr;
+}
+
 static bool hasOpenOrder(const Customer &customer)
 {
-    for (const Order *order : customer.orderHistory()) {
-        if (order->status() != STATUS_PICKED_UP && order->status() != STATUS_CANCELLED)
-            return true;
-    }
-    return false;
+    return findOpenOrder(customer) != nullptr;
+}
+
+static Order withCurrentPrices(const Order &draft)
+{
+    Order priced(draft.orderId());
+    for (const OrderItem &line : draft.items())
+        priced.addItem(OrderItem(line.menuItem(), line.quantity()));
+    return priced;
+}
+
+static void refundOrder(Customer &customer, const Order &order, bool pointsWereCredited)
+{
+    customer.setCreditCents(customer.creditCents() + order.cancellationCreditCents());
+    customer.addLoyaltyPoints(order.pointsUsed());
+
+    if (pointsWereCredited)
+        customer.useLoyaltyPoints(qMin(order.pointsEarned(), customer.loyaltyPoints()));
 }
 
 OrderController::OrderController(AccountController &accounts)
@@ -71,7 +93,7 @@ int OrderController::maxPointsAllowed() const
     const Customer *customer = currentCustomer();
     if (!customer || !ownsDraft())
         return 0;
-    return qMin(customer->loyaltyPoints(), draftOrder->maxRedeemablePoints());
+    return qMin(customer->loyaltyPoints(), withCurrentPrices(*draftOrder).maxRedeemablePoints());
 }
 
 int OrderController::maxCreditAllowedCents(int points) const
@@ -79,7 +101,7 @@ int OrderController::maxCreditAllowedCents(int points) const
     const Customer *customer = currentCustomer();
     if (!customer || !ownsDraft())
         return 0;
-    return qMin(customer->creditCents(), draftOrder->maxCreditCents(points));
+    return qMin(customer->creditCents(), withCurrentPrices(*draftOrder).maxCreditCents(points));
 }
 
 bool OrderController::startOrder()
@@ -118,7 +140,7 @@ PriceBreakdown OrderController::breakdown(int points, int creditCents) const
     if (!customer || !ownsDraft())
         return PriceBreakdown();
 
-    Order preview = *draftOrder;
+    Order preview = withCurrentPrices(*draftOrder);
 
     PriceBreakdown result;
     result.subtotalCents = preview.subtotalCents();
@@ -143,6 +165,7 @@ bool OrderController::submitOrder(int points, int creditCents)
     if (!customer || !ownsDraft() || draftOrder->items().isEmpty() || hasOpenOrder(*customer))
         return false;
 
+    *draftOrder = withCurrentPrices(*draftOrder);
     if (!customer->payForOrder(*draftOrder, points, creditCents))
         return false;
 
@@ -160,6 +183,30 @@ bool OrderController::submitOrder(int points, int creditCents)
     customer->placeOrder(placed);
     store.saveCustomer(customer);
     return true;
+}
+
+bool OrderController::cancelCurrentOrder()
+{
+    Customer *customer = currentCustomer();
+    if (!customer)
+        return false;
+
+    Order *order = findOpenOrder(*customer);
+    if (!order || !order->canCancel())
+        return false;
+
+    const bool wasCompleted = order->status() == STATUS_COMPLETED;
+    const bool removed = wasCompleted ? store.removeFromPickupList(order->orderId())
+                                      : store.dequeueOrder(order->orderId());
+    if (!removed)
+        return false;
+
+    refundOrder(*customer, *order, wasCompleted);
+    order->setStatus(STATUS_CANCELLED);
+
+    const bool orderSaved = store.saveOrder(order);
+    const bool customerSaved = store.saveCustomer(customer);
+    return orderSaved && customerSaved;
 }
 
 Customer *OrderController::currentCustomer() const

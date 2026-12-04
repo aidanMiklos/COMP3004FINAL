@@ -21,17 +21,22 @@
 #include <QStackedWidget>
 #include "viewtype.h"
 #include "accountcontroller.h"
+#include "managermenuview.h"
+#include "pickupview.h"
 
 MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
                        OrderController *orders, DashboardController *dashboard,
-                       KitchenController *kitchen, QWidget *parent)
+                       KitchenController *kitchen, CashierController *cashier,
+                       ManagerController *manager, QWidget *parent)
     : QMainWindow(parent),
       accountController(accounts),
       loginView(new LoginView(accounts, this)),
       menuView(new MenuView(menu, this)),
       makeOrderView(new MakeOrderView(orders, menu, this)),
-      dashboardView(new DashboardView(dashboard, this)),
+      dashboardView(new DashboardView(dashboard, orders, this)),
       orderQueueView(new OrderQueueView(kitchen, this)),
+      managerMenuView(new ManagerMenuView(manager,this)),
+      pickupView(new PickupView(cashier,this)),
       ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
@@ -45,8 +50,10 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     widgetStack->addWidget(makeOrderView);
     widgetStack->addWidget(orderQueueView);
     widgetStack->addWidget(menuView);
+    widgetStack->addWidget(managerMenuView);
+    widgetStack->addWidget(pickupView);
 
-    widgetStack->setCurrentWidget(loginView);
+    widgetStack->setCurrentWidget(pickupView);
 
     // Connections
 
@@ -55,6 +62,8 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
     connect(dashboardView, &DashboardView::requestViewChange, this, &MainWindow::handleViewSwap);
     connect(orderQueueView, &OrderQueueView::requestViewChange, this, &MainWindow::handleViewSwap);
     connect(makeOrderView, &MakeOrderView::requestViewChange, this, &MainWindow::handleViewSwap);
+    connect(managerMenuView, &ManagerMenuView::requestViewChange, this, &MainWindow::handleViewSwap);
+    connect(pickupView, &PickupView::requestViewChange, this, &MainWindow::handleViewSwap);
 
 }
 
@@ -63,12 +72,13 @@ MainWindow::MainWindow(AccountController *accounts, MenuController *menu,
 void MainWindow::handleViewSwap(ViewType requestedType)
 {
     // We setCurrentWidget depending on the requested ViewType
+
     switch(requestedType)
     {
 
         case ViewType::DashboardView:
             ui->stackedWidget->setCurrentWidget(dashboardView);
-            dashboardView->visualUpdateUserType(accountController->currentRole());
+            dashboardView->visualUpdateUserType(accountController->currentRole(), accountController->currentName());
             break;
 
         case ViewType::LoginView:
@@ -93,6 +103,14 @@ void MainWindow::handleViewSwap(ViewType requestedType)
         case ViewType::OrderQueueView:
             ui->stackedWidget->setCurrentWidget(orderQueueView);
             orderQueueView->visualUpdateUserType(accountController->currentRole());
+            break;
+
+        case ViewType::ManagerMenuView:
+            ui->stackedWidget->setCurrentWidget(managerMenuView);
+            break;
+
+        case ViewType::PickupView:
+            ui->stackedWidget->setCurrentWidget(pickupView);
             break;
 
     }

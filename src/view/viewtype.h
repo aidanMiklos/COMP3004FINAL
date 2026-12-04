@@ -8,6 +8,8 @@ enum class ViewType {
     MenuView,
     OrderDetailsView,
     OrderQueueView,
+    ManagerMenuView,
+    PickupView,
 };
 
 #endif // VIEWTYPE_H

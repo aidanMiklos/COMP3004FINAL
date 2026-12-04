@@ -60,6 +60,7 @@ public:
     void cancelOrder();
     PriceBreakdown breakdown(int points, int creditCents) const;
     bool submitOrder(int points, int creditCents);
+    bool cancelCurrentOrder();
 
 private:
     Customer *currentCustomer() const;

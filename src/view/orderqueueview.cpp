@@ -21,8 +21,8 @@ OrderQueueView::OrderQueueView(KitchenController *controller, QWidget *parent)
     // TODO: queue table (number, customer, date/time) and Open button.
     ui->setupUi(this);
 
-    connect(ui->queueDashboardBtn, &QPushButton::clicked, this, &OrderQueueView::dashboardBtnClicked);
     connect(detailsDialog, &OrderDetailsView::signalOrderSetCompleted, this, &OrderQueueView::orderSetCompleted);
+    connect(ui->queueDashboardBtn, &QPushButton::clicked, this, &OrderQueueView::dashboardBtnClicked);
     connect(ui->orderQueueSignOutBtn, &QPushButton::clicked, this, &OrderQueueView::signoutBtnClicked);
 }
 

@@ -46,6 +46,7 @@ struct OrderSummary
     int pointsUsed = 0;
     int pointsEarned = 0;
     int creditUsedCents = 0;
+    int creditReceivedCents = 0;
 };
 
 class DashboardController

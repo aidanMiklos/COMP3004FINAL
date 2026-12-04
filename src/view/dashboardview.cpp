@@ -10,12 +10,14 @@
 #include "ui_dashboardview.h"
 #include "viewtype.h"
 #include "dashboardcontroller.h"
+#include "ordercontroller.h"
 #include <QWidget>
 #include <QLocale>
+#include <QMessageBox>
 
 
-DashboardView::DashboardView(DashboardController *controller, QWidget *parent)
-    : QWidget(parent), controller(controller), ui(new Ui::DashboardView)
+DashboardView::DashboardView(DashboardController *dashController, OrderController *orderController, QWidget *parent)
+    : QWidget(parent), dashController(dashController), orderController(orderController), ui(new Ui::DashboardView)
 {
     // TODO: account panel, current-order panel, history table.
     ui->setupUi(this);
@@ -24,6 +26,8 @@ DashboardView::DashboardView(DashboardController *controller, QWidget *parent)
     connect(ui->dashboardQueueBtn, &QPushButton::clicked, this, &DashboardView::orderQueueBtnClicked);
     connect(ui->dashboardSignOutBtn, &QPushButton::clicked, this, &DashboardView::signoutBtnClicked);
     connect(ui->dashboardUpdateInfoBtn, &QPushButton::clicked, this, &DashboardView::updateInfoBtnClicked);
+    connect(ui->dashboardCancelOrderBtn, &QPushButton::clicked, this, &DashboardView::cancelOrderBtnClicked);
+    connect(ui->dashboardManagerMenuBtn, &QPushButton::clicked, this, &DashboardView::managerMenuBtnClicked);
 
 }
 
@@ -44,7 +48,7 @@ void DashboardView::showEvent(QShowEvent *event) {
 void DashboardView::displayClientInfo() {
 
     // We request info from the controller
-    CustomerDetails custDetails = controller->details();
+    CustomerDetails custDetails = dashController->details();
 
     // Then we update the text of the label's to reflect the user currently signed in
     ui->dashboardNameLbl->setText("Name: " + custDetails.name);
@@ -59,10 +63,10 @@ void DashboardView::displayClientInfo() {
 void DashboardView::displayCurrentOrder() {
 
     // Finally, we update the user's current order, if they have one
+//controller->hasCurrentOrder()
+    if (1 == 1){
 
-    if (controller->hasCurrentOrder()){
-
-        OrderSummary currentOrder = controller->currentOrder();
+        OrderSummary currentOrder = dashController->currentOrder();
 
         ui->dashboardCurrentOrderLbl->setText("Current Order:");
         ui->dashboardCurrOrderInfoFrame->setVisible(true);
@@ -85,7 +89,9 @@ void DashboardView::displayCurrentOrder() {
 
 }
 
-void DashboardView::visualUpdateUserType(const QString &userType) {
+void DashboardView::visualUpdateUserType(const QString &userType, const QString &name) {
+
+    ui->dashboardMainLbl->setText("Welcome " + name);
 
     // When the user logs in, we adjust the visual to reflect who is visiting
     if(userType == "System Administrator") {
@@ -106,6 +112,17 @@ void DashboardView::visualUpdateUserType(const QString &userType) {
     } else {
 
         ui->dashboardQueueBtn->setVisible(true);
+
+    }
+
+    // Similarily, only Managers can view the alter menu view
+    if (userType != "Manager"){
+
+        ui->dashboardManagerMenuBtn->setVisible(true);
+
+    } else {
+
+        ui->dashboardManagerMenuBtn->setVisible(false);
 
     }
 
@@ -142,7 +159,7 @@ void DashboardView::displayOrderHistory() {
     }
 
     // Now we generate entries for the current user's order history
-    QList<OrderSummary> orderHistory = controller->orderHistory();
+    QList<OrderSummary> orderHistory = dashController->orderHistory();
 
     for (OrderSummary currentHistOrder : orderHistory){
 
@@ -189,7 +206,7 @@ void DashboardView::displayOrderHistory() {
 
 void DashboardView::updateInfoBtnClicked() {
 
-    if (controller->updateContact(ui->dashboardEmailInput->text(), ui->dashboardAddressInput->text())) {
+    if (dashController->updateContact(ui->dashboardEmailInput->text(), ui->dashboardAddressInput->text())) {
 
         // If the provided information was acceptable for updating, we refresh the clients information
         displayClientInfo();
@@ -217,6 +234,33 @@ void DashboardView::orderQueueBtnClicked() {
 void DashboardView::signoutBtnClicked() {
 
     emit requestViewChange(ViewType::LoginView);
+
+}
+
+void DashboardView::managerMenuBtnClicked() {
+
+    emit requestViewChange(ViewType::ManagerMenuView);
+
+}
+
+void DashboardView::cancelOrderBtnClicked(){
+    // First prompt the user
+    QMessageBox::StandardButton cancelQuestion = QMessageBox::question(this, "Cancel Order Option","Would you like to cancel your order?",QMessageBox::Yes|QMessageBox::No);
+
+    // Then do something based on the response, which we only do something if they say yes
+    if (cancelQuestion == QMessageBox::Yes){
+
+        // If the order controller is able to cancel the order, we refresh the dashboard for the user
+        if(orderController->cancelCurrentOrder()){
+            // We first set the user's information
+            displayClientInfo();
+            // We then create the user's order history
+            displayOrderHistory();
+            // As well as their current order
+            displayCurrentOrder();
+        }
+
+    }
 
 }
 

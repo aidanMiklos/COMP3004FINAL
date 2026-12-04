@@ -1,5 +1,6 @@
 # Ignore PDFs in the repository root only (PDFs in subfolders like docs/ are still tracked)
 /*.pdf
+!/team_57_D2.pdf
 /*.drawio
 
 # Qt / qmake build output and per-machine Qt Creator settings

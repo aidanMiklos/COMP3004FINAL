@@ -33,15 +33,16 @@ namespace Ui { class DashboardView; }
 QT_END_NAMESPACE
 
 class DashboardController;
+class OrderController;
 
 class DashboardView : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit DashboardView(DashboardController *controller, QWidget *parent = nullptr);
+    explicit DashboardView(DashboardController *dashController, OrderController *orderController, QWidget *parent = nullptr);
 
-    void visualUpdateUserType(const QString &userType);
+    void visualUpdateUserType(const QString &userType, const QString &name);
 
 // Used to notify others of events. Primarily for talking to the MainWindow
 signals:
@@ -52,7 +53,8 @@ protected:
     void showEvent(QShowEvent *event) override;
 
 private:
-    DashboardController *controller;   // Figure 1: DashboardView -> DashboardController
+    DashboardController *dashController;   // Figure 1: DashboardView -> DashboardController
+    OrderController *orderController;
 
     Ui::DashboardView *ui;
 
@@ -66,6 +68,8 @@ private slots:
     void orderQueueBtnClicked();
     void signoutBtnClicked();
     void updateInfoBtnClicked();
+    void cancelOrderBtnClicked();
+    void managerMenuBtnClicked();
 };
 
 

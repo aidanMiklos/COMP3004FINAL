@@ -34,12 +34,16 @@ class DashboardController;
 class KitchenController;
 class MenuController;
 class OrderController;
+class CashierController;
+class ManagerController;
 
 class DashboardView;
 class LoginView;
 class MakeOrderView;
 class MenuView;
 class OrderQueueView;
+class ManagerMenuView;
+class PickupView;
 
 class QStackedWidget;
 
@@ -50,7 +54,8 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(AccountController *accounts, MenuController *menu,
                OrderController *orders, DashboardController *dashboard,
-               KitchenController *kitchen, QWidget *parent = nullptr);
+               KitchenController *kitchen, CashierController *cashier,
+               ManagerController *manager, QWidget *parent = nullptr);
 
     QString retrieveUsername();
 
@@ -71,6 +76,8 @@ private:
     MakeOrderView *makeOrderView;
     DashboardView *dashboardView;
     OrderQueueView *orderQueueView;
+    ManagerMenuView *managerMenuView;
+    PickupView *pickupView;
 
     Ui::MainWindow *ui;
 

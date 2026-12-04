@@ -17,7 +17,8 @@
  *   - Every record retrieved creates an object of the class it represents.
  *     [D2 Object-Relational Mapping]
  *   - Dates are stored as text, YYYY-MM-DD:HH:MM. [D2 Database Requirements]
- *   - All data, including the kitchen queue, is restored on restart.
+ *   - All data, including the kitchen queue and the cashier's pickup list,
+ *     is restored on restart.
  *     [D2 Database Requirements]
  */
 
@@ -36,6 +37,7 @@ class Customer;
 class Ingredient;
 class MenuItem;
 class OrderQueue;
+class PickupList;
 class QSqlQuery;
 class User;
 
@@ -57,20 +59,26 @@ public:
     bool enqueueOrder(Order *order) override;
     bool dequeueOrder(int orderId) override;
 
+    const PickupList& pickupList() const override;
+    bool addToPickupList(Order *order) override;
+    bool removeFromPickupList(int orderId) override;
+
     Order* addOrder(std::unique_ptr<Order> order) override;
     bool saveOrder(const Order *order) override;
     bool saveCustomer(const Customer *customer) override;
+    bool saveMenuItem(const MenuItem *item) override;
     int nextOrderId() const override;
 
 private:
     // Each load reads one table and creates the objects for its rows.
     // Order matters: menu items need ingredients, orders need menu items
-    // and customers, the queue needs orders.
+    // and customers, the queue and pickup list need orders.
     bool loadIngredients();
     bool loadMenuItems();
     bool loadUsers();
     bool loadOrders();
     bool loadOrderQueue();
+    bool loadPickupList();
 
     Ingredient* findIngredient(const QString &name) const;
     MenuItem* findMenuItem(const QString &name) const;
@@ -84,6 +92,7 @@ private:
     QList<MenuItem*> menu;
     QList<Ingredient*> ingredients;
     OrderQueue *kitchenQueue;
+    PickupList *readyForPickup;
     std::vector<std::unique_ptr<Order>> storedOrders;
 };
 

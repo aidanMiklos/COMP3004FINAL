@@ -26,6 +26,8 @@
 #include "mainwindow.h"
 #include "menucontroller.h"
 #include "ordercontroller.h"
+#include "cashiercontroller.h"
+#include "managercontroller.h"
 
 int main(int argc, char *argv[])
 {
@@ -46,8 +48,10 @@ int main(int argc, char *argv[])
     OrderController orders(accounts);
     DashboardController dashboard(accounts);
     KitchenController kitchen;
+    CashierController cashier;
+    ManagerController manager;
 
-    MainWindow window(&accounts, &menu, &orders, &dashboard, &kitchen);
+    MainWindow window(&accounts, &menu, &orders, &dashboard, &kitchen, &cashier, &manager);
     window.show();
 
     return app.exec();

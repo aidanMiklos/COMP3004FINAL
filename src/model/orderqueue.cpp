@@ -2,9 +2,19 @@
 
 void OrderQueue::addOrder(Order *order)
 {
-    if(order != nullptr){
-        m_orders.append(order);
+    if(order == nullptr){
+        return;
     }
+    if(order->status() != "In Progress"){
+        return;
+    }
+
+    for(Order *existing : m_orders){
+        if(existing->orderId() == order->orderId()){
+            return;
+        }
+    }
+    m_orders.append(order);
 }
 
 QVector<Order*> OrderQueue::orders()const{

@@ -16,7 +16,7 @@ public:
 private:
     MenuItem *m_menuItem;
     int m_quantity;
-    int m_unitPriceCents;   // price when the item was ordered, so later price changes don't affect it
+    int m_unitPriceCents;
 };
 
 #endif // ORDERITEM_H

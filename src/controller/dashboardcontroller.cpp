@@ -20,11 +20,7 @@
 
 const int HISTORY_LIMIT = 5;
 const QString DATE_FORMAT = "yyyy-MM-dd:HH:mm";
-
-static bool isFinished(const Order &order)
-{
-    return order.status() == "Picked Up" || order.status() == "Cancelled";
-}
+const QString STATUS_CANCELLED = "Cancelled";
 
 static QStringList itemLines(const Order &order)
 {
@@ -47,6 +43,8 @@ static OrderSummary summarize(const Order &order)
     summary.pointsUsed = order.pointsUsed();
     summary.pointsEarned = order.pointsEarned();
     summary.creditUsedCents = order.creditUsedCents();
+    if (order.status() == STATUS_CANCELLED)
+        summary.creditReceivedCents = order.cancellationCreditCents();
     return summary;
 }
 
@@ -78,7 +76,7 @@ bool DashboardController::hasCurrentOrder() const
         return false;
 
     for (const Order *order : customer->orderHistory()) {
-        if (!isFinished(*order))
+        if (order->isCurrent())
             return true;
     }
     return false;
@@ -91,7 +89,7 @@ OrderSummary DashboardController::currentOrder() const
         return OrderSummary();
 
     for (const Order *order : customer->orderHistory()) {
-        if (!isFinished(*order))
+        if (order->isCurrent())
             return summarize(*order);
     }
     return OrderSummary();
@@ -109,7 +107,7 @@ QList<OrderSummary> DashboardController::orderHistory() const
     for (int i = orders.size() - 1; i >= 0; i--) {
         if (result.size() == HISTORY_LIMIT)
             break;
-        if (isFinished(*orders[i]))
+        if (orders[i]->isTerminal())
             result.append(summarize(*orders[i]));
     }
     return result;
@@ -126,7 +124,7 @@ bool DashboardController::updateContact(const QString &email, const QString &hom
 
     customer->setEmail(newEmail);
     customer->setHomeAddress(newAddress);
-    return true;
+    return store.saveCustomer(customer);
 }
 
 Customer *DashboardController::currentCustomer() const

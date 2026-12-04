@@ -41,23 +41,28 @@ SOURCES += \
     src/model/order.cpp \
     src/model/orderitem.cpp \
     src/model/orderqueue.cpp \
+    src/model/pickuplist.cpp \
     src/model/recipeingredient.cpp \
     src/model/sqlitestorage.cpp \
     src/model/staff.cpp \
     src/model/systemadministrator.cpp \
     src/model/user.cpp \
     src/controller/accountcontroller.cpp \
+    src/controller/cashiercontroller.cpp \
     src/controller/dashboardcontroller.cpp \
     src/controller/kitchencontroller.cpp \
+    src/controller/managercontroller.cpp \
     src/controller/menucontroller.cpp \
     src/controller/ordercontroller.cpp \
     src/view/dashboardview.cpp \
     src/view/loginview.cpp \
     src/view/mainwindow.cpp \
     src/view/makeorderview.cpp \
+    src/view/managermenuview.cpp \
     src/view/menuview.cpp \
     src/view/orderdetailsview.cpp \
-    src/view/orderqueueview.cpp
+    src/view/orderqueueview.cpp \
+    src/view/pickupview.cpp
 
 HEADERS += \
     src/model/cafedatastore.h \
@@ -71,33 +76,40 @@ HEADERS += \
     src/model/order.h \
     src/model/orderitem.h \
     src/model/orderqueue.h \
+    src/model/pickuplist.h \
     src/model/recipeingredient.h \
     src/model/sqlitestorage.h \
     src/model/staff.h \
     src/model/systemadministrator.h \
     src/model/user.h \
     src/controller/accountcontroller.h \
+    src/controller/cashiercontroller.h \
     src/controller/dashboardcontroller.h \
     src/controller/kitchencontroller.h \
+    src/controller/managercontroller.h \
     src/controller/menucontroller.h \
     src/controller/ordercontroller.h \
     src/view/dashboardview.h \
     src/view/loginview.h \
     src/view/mainwindow.h \
     src/view/makeorderview.h \
+    src/view/managermenuview.h \
     src/view/menuview.h \
     src/view/orderdetailsview.h \
     src/view/orderqueueview.h \
+    src/view/pickupview.h \
     src/view/viewtype.h
 
 FORMS += \
     src/view/makeorderview.ui \
+    src/view/managermenuview.ui \
     src/view/menuview.ui \
     src/view/orderdetailsview.ui \
     src/view/orderqueueview.ui \
     src/view/dashboardview.ui \
     src/view/loginview.ui \
-    src/view/mainwindow.ui
+    src/view/mainwindow.ui \
+    src/view/pickupview.ui
 
 # Shown in Qt Creator.
 DISTFILES += \
