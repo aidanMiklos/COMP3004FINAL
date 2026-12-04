@@ -99,8 +99,8 @@ void ManagerMenuView::displayMenu() {
     }
 
     // Now we must construct each category on the menu, including its items
-//    for (QString currentCategory : controller->categories()){
-    for (int i = 0; i < 4; i++){
+    for (QString currentCategory : controller->categories()){
+//    for (int i = 0; i < 4; i++){
 
         // We add a label that will separate this category from the rest
         QLabel *categoryLabel = new QLabel("Category: " /*+ currentCategory*/);
@@ -114,8 +114,8 @@ void ManagerMenuView::displayMenu() {
         ui->managerMenuScrollCont->addWidget(divider);
 
         // Then we loop over each item in that category
-//        for (ManagerMenuEntry currentEntry : controller->itemsIn(currentCategory)){
-        for (int j = 0; j < 10; j++){
+        for (ManagerMenuEntry currentEntry : controller->itemsIn(currentCategory)){
+//        for (int j = 0; j < 10; j++){
 
             // First we make a container for this entry
             QWidget *entryContainer = new QWidget;
@@ -133,7 +133,7 @@ void ManagerMenuView::displayMenu() {
             // We also add a button to add the given menu item to the client's order
             QPushButton *addBtn = new QPushButton("Update Price", this);
             // Link the button so that it can actually call a function
-            QString localEntryName = /*currentEntry.name*/ "test";
+            QString localEntryName = currentEntry.name;
             connect(addBtn, &QPushButton::clicked, this, [this, localEntryName] ()
                 {
                     ManagerMenuView::updatePriceBtnClicked(localEntryName);
